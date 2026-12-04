@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1796354569.35627 "c:/Users/Mischa/Desktop/Latex/Versuchsreihe 10/V10.tex" "V10.pdf" "V10" 1796354573.01925 0
+["pdflatex"] 1796392332.88741 "c:/Users/Mischa/Desktop/Latex/Versuchsreihe 10/V10.tex" "V10.pdf" "V10" 1796392336.61993 0
   "C:/Users/Mischa/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1793827296 111117 1893ee98a909f5c79a3d60dcc05388f0 ""
   "C:/Users/Mischa/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1791835906 13333972 668c889c48597f03a936710eca6c8d46 ""
   "C:/Users/Mischa/AppData/Local/Programs/MiKTeX/fonts/tfm/jknappen/ec/ecrm1200.tfm" 993062126 3152 4850ff0163852b7fab34bd55e1197f28 ""
@@ -272,17 +272,17 @@
   "C:/Users/Mischa/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
   "DC.png" 1796344176 533273 b2145c8029348a872fafb1e331f02760 ""
   "DP.png" 1796244711 31685 bcf70f9c201cae5a21747eba75d0226d ""
-  "EA.png" 1796243333 42354 dd782c18b640ffeb0279d3ff01b0a10c ""
+  "EA.png" 1796388917 40775 d51a07c923c3337a0d59e3924712c71e ""
   "IR.png" 1796330262 137289 23befbf0223e71de3a3a6d5bb0c2e3bb ""
   "Kschock.png" 1796338516 7145016 f2a42029b91469915ed407ed233821ef ""
-  "NA.png" 1796244949 45959 17821ebe1f697ee4669e21fa77f5ec7f ""
+  "NA.png" 1796388904 46899 d8c8ce4995d0638b179723d7a310e2a8 ""
   "Neutral.png" 1796244964 19362 cccb19653dbf040130c7536758fccb11 ""
   "P2.png" 1796339547 611694 389087c7ecb030a090c5a8106f2cc099 ""
   "RP.png" 1796339302 3669032 024434658e1e71ace01485aa5892280c ""
-  "V10.aux" 1796354572 6516 46c348e24ff09851570078a38e6c2db8 "pdflatex"
-  "V10.tex" 1796354568 31061 65e91b80b257c1745a403a26f1ee72d8 ""
+  "V10.aux" 1796392336 6774 b5c89547c03f132474e94f8dd448351c "pdflatex"
+  "V10.tex" 1796392332 31857 029ab1f4b48e6afcd0debba582d96e0c ""
   "brauneL.png" 1796337389 1490588 65d2ade2ea1adc21301b826b407ad7b4 ""
-  "c:/Users/Mischa/Desktop/Latex/Versuchsreihe 10/V10.tex" 1796354568 31061 65e91b80b257c1745a403a26f1ee72d8 ""
+  "c:/Users/Mischa/Desktop/Latex/Versuchsreihe 10/V10.tex" 1796392332 31857 029ab1f4b48e6afcd0debba582d96e0c ""
   "gesR.png" 1796246541 78015 95576141d49c1826d13033647c23220b ""
   (generated)
   "V10.aux"
