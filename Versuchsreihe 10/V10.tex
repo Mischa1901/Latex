@@ -1,0 +1,681 @@
+%Dokumentenklasse
+\documentclass[
+	a4paper,										%Format
+	12pt,											%Schriftgröße
+	twoside,										%Zweiseitig
+	headsepline,								%horizontale Linie oben
+	footsepline,									%horizontale Linie unten
+	captions=tableheading,					%Überschrift über Tabelle (nicht unter)
+]{scrartcl}
+
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\thesection.\arabic{subsection}.\arabic{subsubsection}. \hspace{2pt}}
+\renewcommand{\theparagraph}{\thesection.\arabic{subsection}.\arabic{subsubsection}.\arabic{paragraph}.}
+
+%Pakete:
+\usepackage[exponent-product = \cdot, output-decimal-marker = {,}]{siunitx}
+\usepackage{textalpha}
+\usepackage{floatrow}
+\floatsetup[table]{style=plaintop}
+\floatsetup[longtable]{LTcapwidth=table}
+%\usepackage{overcite}
+\usepackage{siunitx}
+\usepackage[ngerman]{babel} 			%Neue deutsche Rechtschreibung
+\usepackage{grffile}
+\usepackage{graphicx} 					%Bilder einbinden
+\usepackage{xcolor}						%Farben für Schrift und Plots
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}					%Plots und Tabellen aus Datensätzen.
+\usepackage{amsmath}						%Mathe
+\usepackage{amssymb}					%Mathesymbole
+\usepackage{longtable}					%Seitenübergreifende Tabellen zulassen
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{geometry}					%Seitenränder
+\usepackage{ae}								%skalierbare Schriften (im PDF-File)
+\usepackage[activate]{microtype}		%optischer Randausgleich
+\usepackage{setspace}					%Zeilenabstand: \onehalfspacing
+\usepackage[utf8]{inputenc}				%Zeichenkodierung für Umlaute
+\usepackage{scrlayer-scrpage}					%für Dokumentformatierung mit Pagestyle
+\usepackage[version=4]{mhchem}						%Chemische Formeln (mit \ce )
+\usepackage{chemfig}
+\usepackage{siunitx}
+\usepackage{caption}										%Überschriften formatieren
+\captionsetup{labelfont={bf,it},tablename=Tab.,figurename=Fig.}				%Überschriften formatieren
+\captionsetup[table]{singlelinecheck=false,justification=raggedright}
+\captionsetup[figure]{justification=raggedright}				
+
+%Abbildungs und Tabellennummerierung anpassen
+\renewcommand*\figureformat {\figurename~\arabic{section}.\arabic{subsection}.\thefigure.}	%Punkt nach Abb. #
+\renewcommand*\tableformat {\tablename~\arabic{section}.\arabic{subsection}.\thetable:}		%Doppelpunkt nach Tab. #
+\renewcommand*\captionformat {~}								%Nur Abstand, kein Zeichen nach Tab. #: bzw Abb. #. 
+
+%Literatur als Subsubsection definieren und von Literaturverzeichnis in Literatur umbenennen
+\makeatletter
+\renewcommand*\bib@heading{\subsubsection{\bibname}			
+\@mkboth{\subsubsectionmarkformat \bibname}{\subsubsectionmarkformat \bibname}}
+\makeatother
+\addto\captionsngerman{\renewcommand*\bibname{Literature}} 
+
+\usepackage{prettyref}						%Nummerierung der Tabellen und Abbildungen im Text an Tab. x.x.# anpassen
+%%% Für Abbildungen %%%
+\newrefformat{fig}{Fig.~\arabic{section}.\arabic{subsection}.\ref{#1}}
+%%% Für Tabellen %%%
+\newrefformat{tab}{Tab.~\arabic{section}.\arabic{subsection}.\ref{#1}}
+
+%Links im Dokument:
+\usepackage[									%als letztes Paktet einbinden!
+	linkcolor=black,							%Farbe der Links
+	citecolor=black,							%Farbe der Link-Ziele
+	urlcolor=black,								%Farbe von URLs
+	colorlinks=true,							%Links nicht als Kasten, sondern direkt als Text anzeigen
+]{hyperref}										%Links im PDF-File, unterstützung von URLs mit /url{}
+
+%Dokumentformatierungen
+\setkomafont{sectioning}{\bfseries} 	%Serifenschrift in Überschriften
+\setkomafont{subsection}{\LARGE}
+\setkomafont{subsubsection}{\large}
+\pagenumbering{arabic}					%arabische Seitenzahlen
+\geometry{left=3cm, right=2cm, top=2.5cm, bottom=2cm} 	%Seitenränder
+\parindent0pt 									%Absätze einrücken um 0Pt
+\parskip 10pt									%Abstand nach Absatz
+\onehalfspacing								%Zeilenabstand
+\pagestyle{scrheadings}					%Kopf- und Fussleistenformatierung
+\headsep0.4cm								%Abstand Kopfleiste-Text
+\footskip0.8cm									%Abstand Fussleiste-Text
+\urlstyle{same}								%URLs normal formatieren, nicht als Typewriter
+
+%Befehle definieren
+
+%%%%% create chemequation environment
+
+\newcounter{chemequation}
+\renewcommand*\thechemequation{(\Roman{chemequation})}
+\newenvironment{chemequation}{%
+	\stepcounter{chemequation}%
+	\begin{equation}}%
+{\tag*{\thechemequation}%
+	\end{equation}}
+
+%%%%% create chemtag to iterate and ref chemequations in an align environment
+
+\newcommand*\chemtag{%
+	\stepcounter{chemequation}%
+	\tag*{\thechemequation}}
+
+%%%%% to create a chemicalequation float
+
+\usepackage{float}
+\newfloat{chemicalequation}{htbp}{cex}%[chapter]
+\floatname{chemicalequation}{}
+
+\newcommand{\zitat}[1]{\textsuperscript{\cite{#1}}}
+
+\newcommand{\bild}[4]{					%Bilder mit Beschriftung einfügen
+	\begin{figure}[#4]						%#4: Platzierung (htbp)
+		\centering								%Bilder mittig einfügen
+		\captionbox								%Beschriftungsumgebung
+			{#2\label{fig: #1}}				%#2: Beschriftung
+			{\includegraphics[#3]{#1}}	%#1: Dateiname, #3: Bildeigenschaften
+	\end{figure}} 
+
+\newcommand{\formel}[2]{				%Formel einfügen und Referenz erzeugen
+	\begin{equation}
+		\label{eq: #1}							%#1: Formelname
+		#2											%Formelinhalt
+	\end{equation}}
+
+\newcommand{\cformel}[2][]{				%Chemische Formel einügen und Referenz erzeugen
+	\begin{chemequation}
+		\label{ceq: #1}					%#1: Formelname (optional)
+		\ce{#2}							%#2: Formelinhalt
+	\end{chemequation}\\}
+
+	% 2. Ein neuer, eigener Befehl NUR für Formeln mit Zusatz auf der rechten Seite:
+\newcommand{\cformelpot}[3]{%
+    \begin{chemequation}
+        \label{ceq: #1}
+        \ce{#2} \hspace{2cm} #3
+    \end{chemequation}%
+}
+
+\newcommand{\ox}[2]{
+	\overset{\text{#2}}{\ce{#1}}}
+	
+\newcommand{\tabelle}[6]{				%Tabelle mit Beschriftung einfügen
+\begin{table}[#3]							%#3: Platzierung (htbp)
+\centering										%Tabelle mittig einfügen
+\captionbox										%Beschriftungsumgebung
+{#2												%#2: Tabellenbeschriftung
+\label{tab: #1}}								%#1: Tabellenname
+{\begin{tabular}{#4}						%#4: Anzahl und Ausrichtung Spalten (l c r)
+\hline 											%horizontale Linie
+#5													%#5: Obere Zeile
+\hline
+#6													%#6: Datenzeilen
+\hline 
+\end{tabular}}
+\end{table}}
+
+\usepackage{array,ragged2e}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}} %Verhindert ungewollte Lücken in Tabellen
+
+\newcommand{\langetabelle}[6]{  %Seitenübergreifende Tabelle, Kopfzeile wird 
+	\begin{centering}           %auf jeder neuen Seite ebenfalls angezeigt
+		{\begin{longtable}[#3]{#4}
+				\caption{#2\label{tab: #1}}\\				
+				\hline
+				#5
+				\hline
+				\endfirsthead
+                \caption{#2\label{tab: #1}}\\
+				\hline
+				#5
+				\hline
+				\endhead
+				#6												
+				\hline 
+		\end{longtable}}
+\end{centering}}
+
+%Plots erstellen&&&&&&&&
+
+%#1: Referenz
+%#2: Name
+%#3: x label
+%#4: y label
+%#5: x-werte,y-werte (Spaltenweise)
+%#6: Quelle (.txt Datei)
+%#7: "Nummerierung" (manuell) <.<
+
+\newcommand{\plot}[6]{
+	\begin{figure}[H]	
+		\centering
+		\begin{tikzpicture}
+	
+		\begin{axis}[
+		title style={at={(0.5,0)},
+		anchor=north,
+		yshift=-40},
+		xlabel={#3},
+		ylabel={#4},
+		legend pos=south east,
+		legend entries={},
+		]
+		\addplot[color=black,mark=*,only marks] table [#5] {#6};
+		\label{plot: plot1}
+		\end{axis}
+		\end{tikzpicture}
+		\caption{#2}
+		\label{fig: #1}
+	\end{figure}
+}
+
+\newcommand{\molL}[1]{\ensuremath{\mathrm{\SI{#1}{\frac{mol}{L}}}}} % \molL{1} => \SI{1}{\frac{mol}{L}}
+\newcommand{\mL}[1]{\ensuremath{\mathrm{\SI{#1}{mL}}}} % \mL{1} => \SI{1}{mL}
+
+\newcommand{\Rn}[1]{\romannumeral#1\relax}                   %\Rn{1} = i
+\newcommand{\RN}[1]{\uppercase\expandafter{\romannumeral#1}} %\RN{1} = I
+
+%Dokument:%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+	
+	%Titelseite
+	\begin{titlepage}
+		\begin{center}
+			\hrule													%waagerechte Linie
+			\vspace*{5cm}
+			\Huge {\textbf {Experimental Series OC 2.5.1}}\\						%Titel Versuchsreihe
+			\vspace*{0.5cm}
+			%		\large {\bf {Untertitel}}\\						%Untertitel
+			\vspace*{1cm}
+			\normalsize
+			Lab Report	\\									
+			Nanoscience Laboratory Course \\ for Nanoscience Students\\
+			\vspace*{0.5cm}
+			\Large {\textbf{Michael Quint}}		\\						%Name
+			\vspace*{0.5cm}
+					\normalsize{Seat 9a}								%Platznummer
+			\vfill
+		\end{center}
+		\begin{tabbing}
+			\hspace{3cm}\=\kill
+			Assistent: \> Helena Casara \\						% Name Assistent
+			Version: \> 1 \\									%Version
+			Date: \> 04.12.2026 \\								%Datum
+		\end{tabbing}
+		\hrule														%Waagerechte Linie
+\end{titlepage}
+
+\setcounter{page}{1}
+\setcounter{section}{10}								%Versuchstag #.x.x bzw Versuchsreihe
+\setcounter{subsection}{0}							%Versuchsnummer x.#.x startet bei 0 für 1 
+\setcounter{secnumdepth}{4}
+	
+\subsection{2-bromo-1,2-diphenyl-ethanol}
+
+\subsubsection{Introduction and Objectives}
+Racemic 2-bromo-1,2-diphenylethan-1-ol from $(E)$-1,2-diphenylethene was to be\newline synthesized
+and was to be identified using IR spectroscopy, thin-layer chromatography (TLC) and melting point determination.\\
+\includegraphics[width=1.1\textwidth]{gesR.png}
+
+\subsubsection{Theoretical Background}
+In the first step, $(E)$-1,2-diphenylethene attacks the electrophilic bromine atom ($\text{Br}^{\delta+}$) of 1-bromopyrrolidine-2,5-dione with its $\pi$-electrons.
+Due to the polarization of the $\text{N–Br}$ bond, the $\text{N–Br}$ bond is cleaved while the nitrogen atom retains the electron pair,
+forming 2,5-dioxopyrrolidin-1-ide. Simultaneously, a cyclic three-membered intermediate, 2,3-diphenylbromiran-1-ium, is generated.\zitat{OC1}\\
+\includegraphics[width=1.1\textwidth]{EA.png}
+
+Water acts as a nucleophile and attacks one of the ring carbon atoms of 2,3-diphenylbromiran-1-ium with a lone pair of electrons.
+Since the cyclic intermediate covers one side,
+the nucleophilic attack occurs opposite to the $\text{C–Br}$ bond while opening the three-membered ring and shifting the electron pair onto the positively charged bromine atom.
+Because the attack can take place at either ring carbon atom and from opposite sides of the bromonium ion,
+a racemic mixture of ((1R,2S)-2-bromo-1,2-diphenylethyl)oxonium and ((1S,2R)-2-bromo-1,2-diphenylethyl)oxonium is formed.\zitat{OC2}\\
+\includegraphics[width=1.1\textwidth]{NA.png}
+
+A deprotonation of the oxonium intermediate takes place to neutralize the positive charge.
+Shown here for the $(1R,2S)$-enantiomer, the bonding electron pair shifts towards the oxygen atom,
+releasing a proton ($\text{H}^+$) and forming $(1R,2S)$-2-bromo-1,2-diphenylethan-1-ol. Since the second enantiomer undergoes the same reaction pathway,
+racemic 2-bromo-1,2-diphenylethan-1-ol is obtained overall.\zitat{OC2}\\
+\includegraphics[width=1.1\textwidth]{DP.png}
+
+Finally, the 2,5-dioxopyrrolidinide gets neutralized by the released proton, forming pyrrolidine-2,5-dione.\\
+\includegraphics[width=1.1\textwidth]{Neutral.png}
+
+\subsubsection{Experimental Section}
+
+1,2-diphenylethene (3.001 g) was dissolved in demineralized water (1.50 mL)
+and dimethyl sulfoxide (45 mL, with additional DMSO added up to a total of ca. 62 mL after stirring at 90 $^{\circ}\mathrm{C}$ for 1 hour) in an Erlenmeyer flask using a magnetic stirrer.
+Over a period of 30 minutes, spatula tips of N-bromosuccinimide were added every few minutes until a total of 5.88 g had been consumed.
+The mixture turned orange as shown in \prettyref{fig: brauneL.png} and was stirred for another 30 minutes.
+\bild
+	{brauneL.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+	{Solution after the addition of N-bromosuccinimide.}		%Text, der unter dem Bild erscheint			%Name der Quelle im Literaturverzeichnis
+	{scale = 0.07}		%angle, draft, scale, height, width
+	{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. 
+
+\newpage
+The orange solution was poured into a beaker containing 150 mL of ice water, resulting in a milky-white mixture as shown in \prettyref{fig: Kschock.png}.
+\bild
+	{Kschock.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+	{Solution after the addition of 150 mL ice water.}		%Text, der unter dem Bild erscheint			%Name der Quelle im Literaturverzeichnis
+	{scale = 0.07}		%angle, draft, scale, height, width
+	{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. 
+
+The contents of the beaker were transferred to a 400 mL separatory funnel together with 60 mL of water and 80 mL of diethyl ether and shaken.
+Three layers formed: a cloudy white lower layer, a slightly yellowish upper layer, and a white suspension in between. The lower layer was drained,
+and the remaining mixture was extracted twice more with 70 mL of diethyl ether each,
+collecting all upper layers (including any solid) in a beaker and discarding the lower layer after the third extraction.
+
+After taking a 2 mL sample for a TLC analysis, the combined organic phase was washed with 50 mL of demineralized water and twice with 50 mL of saturated \ce{NaCl} solution.
+In both washing steps, the lower phase was drained and discarded. The remaining organic phase was dried over spatula tips of \ce{Na2SO4}, decanted,
+and filtered. After standing for two days, the solvent had completely evaporated and a hard,
+yellowish solid remained as shown in \prettyref{fig: RP.png}.
+\bild
+	{RP.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+	{Remaining solid after the solvent evaporated.}		%Text, der unter dem Bild erscheint			%Name der Quelle im Literaturverzeichnis
+	{scale = 0.08}		%angle, draft, scale, height, width
+	{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird.
+
+\newpage
+The solid was transferred into a round-bottom flask with ca. 200 mL of petroleum ether and dissolved at 70-80 $^{\circ}\mathrm{C}$ under reflux.
+After 20 minutes, the solution was hot-filtered and the product immediately crystallized and had to be partially removed from the funnel.
+The mother liquor was separated from the product using a Büchner funnel and a vacuum pump, which after drying appeared as a colorless flaky solid as shown in \prettyref{fig: P2.png}.
+\bild
+	{P2.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+	{Final product after drying.}		%Text, der unter dem Bild erscheint			%Name der Quelle im Literaturverzeichnis
+	{scale = 0.08}		%angle, draft, scale, height, width
+	{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird.
+
+Thin-layer chromatography (TLC) was performed using the ether extract, the mother liquor,
+and the crystallized product (dissolved in \ce{Et2O}) with a mixture of 20 mL of petroleum ether and 4 mL of ethyl acetate as mobile phase (ca. 10 mL used).
+The melting point was also determined and an IR spectroscopy was performed on the product.
+
+\newpage
+\subsubsection{Results and Discussion}
+
+The mass of the product was measured at 1.6 g, which correlates to a yield of 34.7 \%. The literature yield lies between 80-90 \%\zitat{IR}.
+This low result can be explained through the early crystallization of the product, as a considerable amount remained in the filter and it was already too cold to rinse it out with petroleum ether.
+The mother liquor also held a consierable amount of product, as the TLC in \prettyref{fig: DC.png} shows.
+\bild
+	{DC.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+	{TLC under UV light.}		%Text, der unter dem Bild erscheint			%Name der Quelle im Literaturverzeichnis
+	{scale = 0.12}		%angle, draft, scale, height, width
+	{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird.
+
+In Fig. 10.1.5, lane I shows the $\text{Et}_2\text{O}$ extract, lane II the mother liquor,
+and lane III the crystallized product dissolved in $\text{Et}_2\text{O}$.
+After 15 minutes, the solvent front had traveled 3.7 cm above the baseline.
+All three lanes showed a prominent spot at 0.5 cm above the baseline, which corresponds to an
+$R_f$ value of $0.5\text{ cm} / 3.7\text{ cm} = 0.135$ (with slightly smeared edges reaching up to 0.8 cm, corresponding to $R_f = 0.216$).
+Since the literature $R_f$ value for 2-bromo-1,2-diphenylethan-1-ol is 0.2, this confirms the presence of the desired product in all samples as well as a significant amount remaining in the mother liquor.
+Additionally, the mother liquor (lane II) and the product (lane III) exhibited weaker spots at 1.2 cm ($R_f = 0.324$), 2.1 cm ($R_f = 0.568$), and 2.5 cm ($R_f = 0.676$).
+In contrast, a spot at the literature $R_f$ value of 0.8 ($0.8 \cdot 3.7\text{ cm} = 2.96\text{ cm}$) for \textit{trans}-stilbene was barely visible,
+indicating that the starting material was almost completely converted, though some impurities remained in the product.
+
+\newpage
+
+The melting point of the remaining solid after solvent evaporation was determined to be 81--82 $^{\circ}\mathrm{C}$,
+and that of the final product was 82--83 $^{\circ}\mathrm{C}$. The literature melting points are 80 $^{\circ}\mathrm{C}$ for the initial solid and 82 $^{\circ}\mathrm{C}$ for the final product.\zitat{lol}
+This indicates a good purity of both solids, as the measured values are close to the literature values.
+
+The IR spectroscopy came to the following result as show in \prettyref{fig: IR.png}:
+
+\bild
+	{IR.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+	{IR spectroscopy of the product.}		%Text, der unter dem Bild erscheint			%Name der Quelle im Literaturverzeichnis
+	{scale = 0.4}		%angle, draft, scale, height, width
+	{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird.
+
+IR (ATR): $\tilde{\nu}/\mathrm{cm}^{-1} = 3389.7$ (w, b, O--H stretching),
+1498.6 (w, aromatic ring vibration), 1453.0 (m, $\mathrm{CH}_3$ and $\mathrm{CH}_2$ deformation),
+758.93 (m, C--Hal stretching), 699.15 (s, C--Hal stretching), 638.46, 581.88, 507.66 (w, C--Hal stretching).
+
+Additional IR band: $\tilde{\nu}/\mathrm{cm}^{-1} = 995.42$ (w, =C--H deformation).
+
+The recorded IR spectrum shows characteristic bands that match the literature values for 2-bromo-1,2-diphenylethan-1-ol (IR: 3610, 1500, 1460, 700 $\mathrm{cm}^{-1}$).
+The broad O-H band at 3389.7 $\mathrm{cm}^{-1}$ is shifted towards lower wavenumbers compared to 3610 $\mathrm{cm}^{-1}$ due to hydrogen bonding and ATR measurement,
+while the bands at 1498.6 $\mathrm{cm}^{-1}$ and 699.15 $\mathrm{cm}^{-1}$ are similar to the literature values at 1500 $\mathrm{cm}^{-1}$ and 700 $\mathrm{cm}^{-1}$.
+Together with the C-Hal bands between 758.93 and 507.66 $\mathrm{cm}^{-1}$, the spectrum supports the formation of the product,
+with minor bands such as 995.42 $\mathrm{cm}^{-1}$ pointing towards trace impurities or a faulty spectroscopy.\zitat{IR}
+
+\newpage
+\subsubsection{Summary}
+Racemic 2-bromo-1,2-diphenylethan-1-ol was synthesized from 1,2-diphenylethene and N-bromosuccinimide, yielding 1.6 g (34.7 \%) of product.
+Early crystallization on the filter and product remaining in the mother liquor lowered the yield, while the TLC, melting point determination (82--83 $^{\circ}\mathrm{C}$),
+and IR spectroscopy confirmed the existence of the target product with minor impurities.
+
+\newpage
+\subsubsection{Safety and Disposal}
+		
+The substances used in this experiment with danger symbols, H- and P-statements and references regarding their disposal are cited in \prettyref{tab: Chemikalien}.\zitat{test} Used CMR-substances are listed in \prettyref{tab: KMR_leer}.\zitat{test}
+	
+\langetabelle
+	{Chemikalien}
+	{Used chemicals.}
+	{H}  % hier ggf. ein großes H eintragen, wenn die Tabelle sonst im Anhang verschwindet
+	{l p{1.9cm} p{2.5cm} p{3.5cm} c}
+	{Substance & Symbol & H-Statements & P-Statements & Disposal \\}
+	{ % Erster Stoff
+
+	\ce{1,2-diphenylethene}
+		& \begin{tabular}[t]{l} GHS07 \\ GHS09 \end{tabular}
+		& 302, 319 \newline 411
+		& 264, 270, 273, 280,\newline 301+312,\newline 305+351+338
+		& (1) \\
+
+	\ce{N-bromosuccinimide}
+		& \begin{tabular}[t]{l} GHS03 \\ GHS05 \\ GHS07 \\ GHS09 \end{tabular}
+		& 272, 290, \newline 315, 317, \newline 319, 400
+		& 210, 220, 273, 280, \newline 302+352, \newline 305+351+338
+		& (1) \\
+
+	\ce{diethyl ether}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS07 \end{tabular}
+		& EUH019, \newline EUH066, \newline 224, 302, \newline 336
+		& 210, 233, 240, 241, \newline 301+312, 403+233
+		& (1) \\
+
+	\ce{petroleum ether}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS08 \\ GHS07 \\ GHS09\end{tabular}
+		& 225, 304, \newline 315, 336, \newline 411
+		& 210, 233, 273, \newline 301+310, \newline 303+361+353, 331
+		& (1) \\
+
+
+	}
+
+\langetabelle
+	{KMR_leer}
+	{Carcinogenic, mutagenic or reprotoxic hazardous substances used (CMR).}
+	{H}
+	{l P{3.8cm} P{2.4cm} P{3.5cm} c}
+	{Substances & H-Statements & CMR-Classification & Used Quantity & Disposal \\}
+	{ - & - & - & - & - \\}
+	
+Disposal: \\
+\begin{itemize}
+	\item[(1)] The chemical was disposed of in the container for halogenic organic solutions.
+\end{itemize}	
+
+\newpage
+\begin{thebibliography}{4} %manuelles Quellenverzeichnis
+
+\bibitem{OC1}
+						{LibleTexts Chemistry}, 
+						„{8.3: Halohydrins from Alkenes - Addition of HO-X}“, found at
+			\url{https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_(OpenStax)/08%3A_Alkenes-_Reactions_and_Synthesis/8.03%3A_Halohydrins_from_Alkenes_-_Addition_of_HO-X}, 
+			\textbf	{2024}.
+
+\bibitem{OC2}
+						{K. Peter, C. Vollhardt, N. E. Schore}, 
+			\textit	{Organische Chemie}, 
+						{6th edition}, 
+						{Wiley-VCH}, 
+						{Weinheim}, 
+			\textbf	{2020}, 
+			S.			{611-612}.
+
+\bibitem{IR}
+						{Organic Syntheses}, 
+						„{BROMOHYDRINS FROM ALKENES AND N-BROMOSUCCINIMIDE IN DIMETHYL SULFOXIDE: erythro-2-BROMO-1,2-DIPHENYLETHANOL}“, found at
+			\url{https://www.orgsyn.org/demo.aspx?prep=CV6P0184}, 
+			\textbf	{2026}.
+
+\bibitem{lol}
+						{Universität Hamburg}, 
+						„{2.1.5. 2-Brom-1,2-diphenylethanol}“, found at
+			\url{https://www.chemie.uni-hamburg.de/studium/bachelor/chemie-bsc/grundpraktikum-oc/215-bromdiphenylethanol.pdf}, 
+			\textbf	{2019}.
+
+	\bibitem{test}
+						{DGUV}, 
+						„{GESTIS-Stoffdatenbank}“, found at
+			\url		{https://gestis.dguv.de/}, 
+			\textbf	{02.12.2026}.
+			
+\end{thebibliography}
+
+%---------------------------------------------------------------------------------------------------------------------------------
+
+\end{document}
+
+%\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Neuer Versuch:
+\subsection{Versuchsname}
+
+\subsubsection{Einleitung und Aufgabenstellung}
+\subsubsection{Theoretischer Hintergrund}
+\subsubsection{Experimenteller Teil}
+\subsubsection{Ergebnisse und Diskussion}
+\subsubsection{Zusammenfassung}
+\subsubsection{Sicherheit und Entsorgung}	
+Die für den Versuch verwendeten Chemikalien sind in \prettyref{tab: entsorgung1} mit Gefahrensymbolen, H- und P-Sätzen sowie Hinweisen zur Entsorgung aufgeführt.\zitat{Gefahren1} Verwendete KMR-Stoffe sind in \prettyref{tab: KMR1} aufgeführt.
+	
+\langetabelle
+	{entsorgung1}
+	{Verwendete Chemikalien.}
+	{H}  % hier ggf. ein großes H eintragen, wenn die Tabelle sonst im Anhang verschwindet
+	{l p{1.4cm} p{2.2cm} p{4.5cm} c}
+	{Substanz & Symbol & H-Sätze & P-Sätze & Entsorgung \\}
+	{\\}
+    
+
+\langetabelle
+	{KMR1}
+	{Verwendete kanzerogene, mutagene oder reproduktionstoxische Gefahrstoffe (KMR).}
+	{H}
+	{l P{3.8cm} P{2.4cm} P{3.5cm} c}
+	{Substanz & H-Sätze & KMR-Einstufung & Verwendete Menge & Entsorgung \\}
+	{ - & - & - & - & - \\}
+Entsorgung: \\
+\begin{itemize}
+    \item[(1) Die verwendete Lösung wurde mit Salzsäure angesäuert und im Behälter für nicht-nitrathaltige Säuren entsorgt.] 
+\end{itemize}	
+
+\newpage
+
+\begin{thebibliography}{4}		%manuelles Quellenverzeichnis
+	\bibitem{Gefahren1}
+						{H. Heller}, 
+			\textit	{Grundlagenpraktikum der Chemie für Studierende der Nanowissenschaften}, 
+						{Version 1.18},
+                        {Universität Hamburg},
+						{Hamburg}, 
+			\textbf	{2023}, 
+			S.{34}.
+			
+			
+\end{thebibliography} 
+\newpage
+
+Nützliche Beispiele:
+
+%Tabelle für Reagenzgläserinhalte
+\tabelle
+	{Tabellenname}												%Eindeutige Bezeichnung der Tabelle. \prettyref{tab: Tabellenname}
+		{Tabellenüberschrift.}	%Inhalt der Reagenzgläser ... bis...
+		{htb}	
+		{l l l}					
+		{Reagenzglas & Inhalt & Beschreibung}				
+		{1 & 2~mL NaOH & klare, farblose Lsg.\\
+		2 & & 
+		}										
+
+
+%Formel Löslichkeit KClO4 -> chemische Formel
+\begin{align}
+    \chemtag
+    \ce{KClO4(aq) <=> K+(aq) + ClO4-(aq)}
+\end{align}
+
+%hier allgemeine Formel 
+\formel
+		{formel2}				%eindeutige Bezeichnung der Formel, Verweis: \ref{eq: formelname}
+		{L_{\mathrm{A}_{a} B_{b}} = \sqrt[m+n]{\frac{K_{\mathrm{L}}}{a^{a} \cdot b^{b}}}  }
+
+
+Bilder:
+	\bild
+		{bildname}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Bildbeschreibung.		%Text, der unter dem Bild erscheint
+		\zitat{Quelle}}			%Name der Quelle im Literaturverzeichnis
+		{Bildeigenschaften}		%angle, draft, scale, height, width
+		{Platzierung}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. 
+	
+		
+	Bildeigenschaften:
+		angle - Bestimmt den Drehwinkel um einen Referenzpunkt für die Grafik. Positive Werte drehen die Grafik gegen den Uhrzeigersinn, negative mit ihm. 
+		draft - Ist draft gesetzt, wird nur ein Platzhalter der Grafik angezeigt. Beschleunigt den Übersetzungsvorgang des Dokuments erheblich. 
+		scale - Skaliert die Grafik anhand eines Skalierungsfaktors. 
+		height - Skaliert die Grafik auf die angegebene Höhe. Die Angabe der Größe muss in einer LaTeX-spezifischen Einheit erfolgen. 
+		width - Skaliert die Grafik auf die angegebene Breite. Die Angabe der Größe muss in einer LaTeX-spezifischen Einheit erfolgen. 	
+	
+
+Formeln:
+	\formel
+		{formelname}				%eindeutige Bezeichnung der Formel, Verweis: \ref{eq: formelname}
+		{Formel}						%
+
+
+Tabellen:
+	\tabelle
+		{Tabellenname}												%Eindeutige Bezeichnung der Tabelle. \prettyref{tab: Tabellenname}
+		{Tabellenüberschrift.\zitat{Quelle}}						%Text, der über der Tabelle erscheint, Quelle der Daten
+		{Platzierung}													%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. p: spezielle Seite für Abbildungen und Tabellen, Kombinationen möglich, Versuch der Platzierung gemäß Reihenfolge.		
+		{Spaltenanzahl_und_Ausrichtung}						%{ l c r }: 3 Spalten, links mittig und rechts; { c c c c }: 4 Spalten, alle mittig
+		{Titelzeile}														%Obere Zeile(n), danach folgt ein waagerechter Strich, Spalten durch & trennen, Neue Zeile durch \\
+		{Datenzeilen}													%Zeilen unter dem waagerechten Strich, Spalten durch & trennen, Neue Zeile durch \\
+		
+	Zellen verbinden:	
+		\multicolumn{Anzahl_der_verbunden_Spalten}{Ausrichtung (l/c/r}{Inhalt}
+	
+Reaktionen:
+Formeln: 
+\begin{center}
+\ce{NH+4}, \ce{Fe3(CO)12}, \ce{Al^{3+}},\ce{Cr2O^{2-}7}
+\end{center}
+
+Isotope:
+\begin{center}
+\ce{^{37}_{17}Cl}, \ce{^{32}_{16}S^{2-}}
+\end{center}
+
+Bindungen: 
+\begin{center}
+\ce{H-O-N=S}, \ce{Cl-C#N}
+\end{center}
+
+Reaktionsgleichungen: 
+\begin{center}
+\ce{2H2 + O2 -> 2H2O}
+\ce{MgCl2 ->[\text{Elektrolyse}] Mg\,(l) + Cl_{2}\,(g)}
+\end{center}
+
+Redoxreaktion:
+\begin{center}
+$\overset{0}{\ce{S}} + \overset{0}{\ce{O2}} \ce{->} \overset{+\text{IV}}{\ce{S}}+\overset{-\text{II}}{\ce{O2}}$
+\end{center}
+
+
+Literaturverweise:
+		\bibitem{zeitschrift}
+						{A. Autor}, 
+			\textit	{Zeitschrift} 
+			\textbf	{Jahr}, 
+			\textit	{Band} 
+						{Seite-Seite}.
+		
+		\bibitem{buch_ohne_herausgeber}
+						{A. Autor}, 
+			\textit	{Titel}, 
+						{Verlag}, 
+						{Ort}, 
+			\textbf	{Jahr}, 
+			S.			{Seite-Seite}.
+			
+		\bibitem{buch_mit_herausgeber}
+						{A. Autor}, 
+			\textit	{Titel}, 
+						{Auflage}, 
+						{Verlag}, 
+						{Ort}, 
+			\textbf	{Jahr}, 
+			S.			{Seite-Seite}.
+			
+		\bibitem{dissertation}
+						{A. Autor}, 
+						{Dissertation}, 
+						{Universität}, 
+			\textbf	{Jahr}.
+			
+		\bibitem{internetseite}
+						{A. Autor}, 
+						„{Titel}“, zu finden unter 
+			\url		{www.xyz.de}, 
+			\textbf	{Jahr}.
+
+% Kommentare Sophie:
+
+% <- Für Kommentare oder Code der gerade nicht gebraucht wird, wird beim kompilieren nicht beachtet
+%Um Bilder einzufügen: \bild{'Dateiname' (Datei muss im gleichem Ordner mit der TeX Datei liegen)}{'Bildunterschrift'}{width= ...cm (Größe des Bildes)}{H (Ort des Bildes, H=Hier)}
+
+%Für Summenformeln im Text: \ce{z.B.: H2SO4 (Zahlen werden automtisch tief gestellt)}
+
+% Um Formeln im Text zu referieren: \prettyref{fig (für Bilder und Graphen)/ eq (für mathematische Formeln)/ ceq (für chemische Formeln): 'Referenz'}
+
+%Für chemische Formeln: \cformel['Referenz']{2\ox{Fe}{+\RN{3}}Cl3 + \ox{Fe}{+\RN{2}}Cl2 + 8NH4+ + 8 OH- \ce{<=>[{N2H4}]} \ox{Fe}{+\RN{2}}O\cdot \ox{Fe}{+\RN{3}}2O3 \ce{v} + 4 H2O + 8NH4+ + 4 Cl-}
+
+%Für mathematische Formeln: \formel{'Referenz'}{2\cdot d\cdot \ce{sin}(\theta)= n \lambda}
+
+%Tabellen: Online Converter um Exel Tabellen in LaTeX Format zu bringen: https://www.tablesgenerator.com
+%\tabelle{'Referenz'}{'Tabellenüberschrift'}{H}{'Breite der Spalte bzw. Textausrichtung' (Spaltenbreite passt sich Textlänge an: l=links, r=rechts, c=zentriert. Spaltenbreite fest und Blocksatz: p{...cm}), Jede Spalte muss einzeln definiert werden, z.B l l l = 3 Spalten}{'Spaltenüberschrift' muss der Anzahl an Spalten entsprechen. Spaltenüberschriften müssen durch ein & getrennt werden. Außerdem wichtig am Ende: \\}{'Tabelleneinträge', müssen ebenfalls durch ein & getrennt werden und am Ende der Zeile ein \\ haben
+%	- & - & - & \\
+%	- & - & - & \\}
+%Beispiel für eine Tabelle (zum Ausführen '%' entfernen):
+%\tabelle{Auflösungsvermögen}{Experimentell ermitteltes und theoretisches Auflösungsvermögen für Objektiv 20X und 63X bei schräger und gerader Beleuchtung.}{H}{l l p{2cm} p{3cm}  p{3cm}}{Objektiv&Beleuchtung& Spalt mit einem Peak&experimentelles Auflösungsvermögen~/~nm&theoretisches Auflösungsvermögen~/~nm\\}
+%	{20X&gerade&16&>750&1125\\
+%	20X&schräg&9&690&563\\
+%	63X&gerade&11&>750&600\\
+%	63X&schräg&7&584&300\\}

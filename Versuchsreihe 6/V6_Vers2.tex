@@ -1,0 +1,1198 @@
+%Dokumentenklasse
+\documentclass[
+	a4paper,										%Format
+	12pt,											%Schriftgröße
+	twoside,										%Zweiseitig
+	headsepline,								%horizontale Linie oben
+	footsepline,									%horizontale Linie unten
+	captions=tableheading,					%Überschrift über Tabelle (nicht unter)
+]{scrartcl}
+
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\thesection.\arabic{subsection}.\arabic{subsubsection}. \hspace{2pt}}
+\renewcommand{\theparagraph}{\thesection.\arabic{subsection}.\arabic{subsubsection}.\arabic{paragraph}.}
+
+%Pakete:
+\usepackage[exponent-product = \cdot, output-decimal-marker = {,}]{siunitx}
+\usepackage{textalpha}
+\usepackage{floatrow}
+\floatsetup[table]{style=plaintop}
+\floatsetup[longtable]{LTcapwidth=table}
+%\usepackage{overcite}
+\usepackage{siunitx}
+\usepackage[ngerman]{babel} 			%Neue deutsche Rechtschreibung
+\usepackage{grffile}
+\usepackage{graphicx} 					%Bilder einbinden
+\usepackage{xcolor}						%Farben für Schrift und Plots
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}					%Plots und Tabellen aus Datensätzen.
+\usepackage{amsmath}						%Mathe
+\usepackage{amssymb}					%Mathesymbole
+\usepackage{longtable}					%Seitenübergreifende Tabellen zulassen
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{geometry}					%Seitenränder
+\usepackage{ae}								%skalierbare Schriften (im PDF-File)
+\usepackage[activate]{microtype}		%optischer Randausgleich
+\usepackage{setspace}					%Zeilenabstand: \onehalfspacing
+\usepackage[utf8]{inputenc}				%Zeichenkodierung für Umlaute
+\usepackage{scrlayer-scrpage}					%für Dokumentformatierung mit Pagestyle
+\usepackage[version=4]{mhchem}						%Chemische Formeln (mit \ce )
+\usepackage{chemfig}
+\usepackage{siunitx}
+\usepackage{caption}										%Überschriften formatieren
+\captionsetup{labelfont={bf,it},tablename=Tab.,figurename=Abb.}				%Überschriften formatieren
+\captionsetup[table]{singlelinecheck=false,justification=raggedright}
+\captionsetup[figure]{justification=raggedright}				
+
+%Abbildungs und Tabellennummerierung anpassen
+\renewcommand*\figureformat {\figurename~\arabic{section}.\arabic{subsection}.\thefigure.}	%Punkt nach Abb. #
+\renewcommand*\tableformat {\tablename~\arabic{section}.\arabic{subsection}.\thetable:}		%Doppelpunkt nach Tab. #
+\renewcommand*\captionformat {~}								%Nur Abstand, kein Zeichen nach Tab. #: bzw Abb. #. 
+
+%Literatur als Subsubsection definieren und von Literaturverzeichnis in Literatur umbenennen
+\makeatletter
+\renewcommand*\bib@heading{\subsubsection{\bibname}			
+\@mkboth{\subsubsectionmarkformat \bibname}{\subsubsectionmarkformat \bibname}}
+\makeatother
+\addto\captionsngerman{\renewcommand*\bibname{Literatur}} 
+
+\usepackage{prettyref}						%Nummerierung der Tabellen und Abbildungen im Text an Tab. x.x.# anpassen
+%%% Für Abbildungen %%%
+\newrefformat{fig}{Abb.~\arabic{section}.\arabic{subsection}.\ref{#1}}
+%%% Für Tabellen %%%
+\newrefformat{tab}{Tab.~\arabic{section}.\arabic{subsection}.\ref{#1}}
+
+%Links im Dokument:
+\usepackage[									%als letztes Paktet einbinden!
+	linkcolor=black,							%Farbe der Links
+	citecolor=black,							%Farbe der Link-Ziele
+	urlcolor=black,								%Farbe von URLs
+	colorlinks=true,							%Links nicht als Kasten, sondern direkt als Text anzeigen
+]{hyperref}										%Links im PDF-File, unterstützung von URLs mit /url{}
+
+%Dokumentformatierungen
+\setkomafont{sectioning}{\bfseries} 	%Serifenschrift in Überschriften
+\setkomafont{subsection}{\LARGE}
+\setkomafont{subsubsection}{\large}
+\pagenumbering{arabic}					%arabische Seitenzahlen
+\geometry{left=3cm, right=2cm, top=2.5cm, bottom=2cm} 	%Seitenränder
+\parindent0pt 									%Absätze einrücken um 0Pt
+\parskip 10pt									%Abstand nach Absatz
+\onehalfspacing								%Zeilenabstand
+\pagestyle{scrheadings}					%Kopf- und Fussleistenformatierung
+\headsep0.4cm								%Abstand Kopfleiste-Text
+\footskip0.8cm									%Abstand Fussleiste-Text
+\urlstyle{same}								%URLs normal formatieren, nicht als Typewriter
+
+%Befehle definieren
+
+%%%%% create chemequation environment
+
+\newcounter{chemequation}
+\renewcommand*\thechemequation{(\Roman{chemequation})}
+\newenvironment{chemequation}{%
+	\stepcounter{chemequation}%
+	\begin{equation}}%
+{\tag*{\thechemequation}%
+	\end{equation}}
+
+%%%%% create chemtag to iterate and ref chemequations in an align environment
+
+\newcommand*\chemtag{%
+	\stepcounter{chemequation}%
+	\tag*{\thechemequation}}
+
+%%%%% to create a chemicalequation float
+
+\usepackage{float}
+\newfloat{chemicalequation}{htbp}{cex}%[chapter]
+\floatname{chemicalequation}{}
+
+\newcommand{\zitat}[1]{\textsuperscript{\cite{#1}}}
+
+\newcommand{\bild}[4]{					%Bilder mit Beschriftung einfügen
+	\begin{figure}[#4]						%#4: Platzierung (htbp)
+		\centering								%Bilder mittig einfügen
+		\captionbox								%Beschriftungsumgebung
+			{#2\label{fig: #1}}				%#2: Beschriftung
+			{\includegraphics[#3]{#1}}	%#1: Dateiname, #3: Bildeigenschaften
+	\end{figure}} 
+
+\newcommand{\formel}[2]{				%Formel einfügen und Referenz erzeugen
+	\begin{equation}
+		\label{eq: #1}							%#1: Formelname
+		#2											%Formelinhalt
+	\end{equation}}
+
+\newcommand{\cformel}[2][]{				%Chemische Formel einügen und Referenz erzeugen
+	\begin{chemequation}
+		\label{ceq: #1}					%#1: Formelname (optional)
+		\ce{#2}							%#2: Formelinhalt
+	\end{chemequation}\\}
+
+	% 2. Ein neuer, eigener Befehl NUR für Formeln mit Zusatz auf der rechten Seite:
+\newcommand{\cformelpot}[3]{%
+    \begin{chemequation}
+        \label{ceq: #1}
+        \ce{#2} \hspace{2cm} #3
+    \end{chemequation}%
+}
+
+\newcommand{\ox}[2]{
+	\overset{\text{#2}}{\ce{#1}}}
+	
+\newcommand{\tabelle}[6]{				%Tabelle mit Beschriftung einfügen
+\begin{table}[#3]							%#3: Platzierung (htbp)
+\centering										%Tabelle mittig einfügen
+\captionbox										%Beschriftungsumgebung
+{#2												%#2: Tabellenbeschriftung
+\label{tab: #1}}								%#1: Tabellenname
+{\begin{tabular}{#4}						%#4: Anzahl und Ausrichtung Spalten (l c r)
+\hline 											%horizontale Linie
+#5													%#5: Obere Zeile
+\hline
+#6													%#6: Datenzeilen
+\hline 
+\end{tabular}}
+\end{table}}
+
+\usepackage{array,ragged2e}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash}p{#1}} %Verhindert ungewollte Lücken in Tabellen
+
+\newcommand{\langetabelle}[6]{  %Seitenübergreifende Tabelle, Kopfzeile wird 
+	\begin{centering}           %auf jeder neuen Seite ebenfalls angezeigt
+		{\begin{longtable}[#3]{#4}
+				\caption{#2\label{tab: #1}}\\				
+				\hline
+				#5
+				\hline
+				\endfirsthead
+                \caption{#2\label{tab: #1}}\\
+				\hline
+				#5
+				\hline
+				\endhead
+				#6												
+				\hline 
+		\end{longtable}}
+\end{centering}}
+
+%Plots erstellen&&&&&&&&
+
+%#1: Referenz
+%#2: Name
+%#3: x label
+%#4: y label
+%#5: x-werte,y-werte (Spaltenweise)
+%#6: Quelle (.txt Datei)
+%#7: "Nummerierung" (manuell) <.<
+
+\newcommand{\plot}[6]{
+	\begin{figure}[H]	
+		\centering
+		\begin{tikzpicture}
+	
+		\begin{axis}[
+		title style={at={(0.5,0)},
+		anchor=north,
+		yshift=-40},
+		xlabel={#3},
+		ylabel={#4},
+		legend pos=south east,
+		legend entries={},
+		]
+		\addplot[color=black,mark=*,only marks] table [#5] {#6};
+		\label{plot: plot1}
+		\end{axis}
+		\end{tikzpicture}
+		\caption{#2}
+		\label{fig: #1}
+	\end{figure}
+}
+
+\newcommand{\molL}[1]{\ensuremath{\mathrm{\SI{#1}{\frac{mol}{L}}}}} % \molL{1} => \SI{1}{\frac{mol}{L}}
+\newcommand{\mL}[1]{\ensuremath{\mathrm{\SI{#1}{mL}}}} % \mL{1} => \SI{1}{mL}
+
+\newcommand{\Rn}[1]{\romannumeral#1\relax}                   %\Rn{1} = i
+\newcommand{\RN}[1]{\uppercase\expandafter{\romannumeral#1}} %\RN{1} = I
+
+%Dokument:%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+	
+	%Titelseite
+	\begin{titlepage}
+		\begin{center}
+			\hrule													%waagerechte Linie
+			\vspace*{5cm}
+			\Huge {\textbf {Versuchsreihe 6}}\\						%Titel Versuchsreihe
+			\vspace*{0.5cm}
+			%		\large {\bf {Untertitel}}\\						%Untertitel
+			\vspace*{1cm}
+			\normalsize
+			Protokoll	\\									
+			Praktikum für Nanowissenschaftler:innen\\
+			im Studiengang Nanowissenschaften\\
+			\vspace*{0.5cm}
+			\Large {\textbf{Michael Quint}}		\\						%Name
+			\vspace*{0.5cm}
+					\normalsize{Platz 9a}								%Platznummer
+			\vfill
+		\end{center}
+		\begin{tabbing}
+			\hspace{3cm}\=\kill
+			Assistent: \>Maximilian Ruffer \\						% Name Assistent
+			Version: \> 2 \\									%Version
+			Datum: \> 29.11.2026 \\								%Datum
+		\end{tabbing}
+		\hrule														%Waagerechte Linie
+\end{titlepage}
+
+\setcounter{page}{1}
+\setcounter{section}{6}								%Versuchstag #.x.x bzw Versuchsreihe
+\setcounter{subsection}{2}							%Versuchsnummer x.#.x startet bei 0 für 1 
+\setcounter{secnumdepth}{4}
+	
+\subsection{Titration einer starken Säure}
+
+\subsubsection{Einleitung und Aufgabenstellung}
+
+Es war die Konzentration einer Salzsäurelösung mittels Titration in zwei Durchgängen zu bestimmen.
+Dabei waren die gemessenen pH-Werte aus dem ersten Durchgang graphisch aufzutragen.
+
+\subsubsection{Theoretischer Hintergrund}
+
+Die erste allgemeingültige Säure-Base-Definition wurde von Arrhenius 1883 entwickelt.
+Nach dieser Definition sind Säuren (\ce{HA}) Stoffe, die unter Bildung von Hydronium-Ionen (\ce{H3O+}) dissoziieren.
+\cformel[s1]{HA + H2O ->[][Dissoziation] H3O+ + A-}
+Basen (\ce{XOH}) sind darauffolgend Stoffe, die unter Bildung von Hydroxid-Ionen (\ce{OH-}) dissoziieren.\zitat{Arr}
+\cformel[c1]{XOH ->[][Dissoziation] X+ + OH-}
+
+Da die Definition von Arrhenius streng genommen nur für wässrige Lösungen gilt, wurde eine allgemeine Erweiterung der Säure-Base-Definition 1923 von Br\o nsted entwickelt.
+Nach seiner Theorie sind Säuren Protonendonatoren, also jene Moleküle bzw. Ionen, die in der Lage sind, Protonen (\ce{H+}-Ionen) abzuspalten.
+Eine Protonenübertragungsreaktion nennt man auch Protolyse.
+Basen sind korrespondierend dazu Protonenakzeptoren, also Moleküle bzw. Ionen, welche in der Lage sind, Protonen aufzunehmen.\\
+Zusammengefasst sind also bei Protolysereaktionen zwangsweise immer zwei Säure-Base-Paare beteiligt,
+in welchen jeder Stoff nach einer Protonendonation bzw. -akzeptanz zu einer konjugierten Base bzw. Säure reagiert.\zitat{konj}
+\cformel[sb]{\underset{\text{Säure}}{\ce{HA}} + \underset{\text{Base}}{\ce{B}} <=> \underset{\text{konj. Base}}{\ce{A-}} + \underset{\text{konj. Säure}}{\ce{HB+}}}
+Wasser (\ce{H2O}) hat als sog. Ampholyt außerdem die Eigenschaft, sowohl als Säure als auch als Base zu reagieren.\zitat{MWG}
+\cformel[sb2]{\underset{\text{Säure}}{\ce{H2O}} + \underset{\text{Base}}{\ce{H2O}} <=> \underset{\text{konj. Base}}{\ce{OH-}} + \underset{\text{konj. Säure}}{\ce{H3O+}}}
+
+Protolysereaktionen sind wie die meisten anderen chemischen Reaktionen ebenfalls Gleichgewichtsreaktionen.
+Im Falle von Wasser spricht man auch von einer Autoprotolyse.
+\cformel[mwg1]{2H2O_{(l)} <=> H3O^{+}_{(aq)} + OH^{-}_{(aq)}}
+Das Massenwirkungsgesetz (MWG) lässt sich demnach wie folgt schreiben, wobei $a$ die Aktivität eines Stoffes beschreibt:
+\formel{mwg2}{K = \frac{a(\ce{H3O+})\cdot a(\ce{OH-})}{a(\ce{H2O})^2}}
+Da die Aktivität von Wasser nahezu konstant ist, wird das Ionenprodukt des Wassers $K_{\mathrm{W}}$ eingeführt:
+\formel{mwg3}{K \cdot a(\ce{H2O})^2 = K_{\mathrm{W}} = a(\ce{H3O+})\cdot a(\ce{OH-})}
+Bei $T$ = 298 K beträgt $K_{\mathrm{W}}$ = $1.0 \cdot 10^{-14}$. Bei einer negativen dekadischen Logarithmierung ($\log_{10}x \equiv \lg x$) ergibt sich folgende Beziehung:
+\formel{mwg4}{-\lg(K_{\mathrm{W}}) = -\lg(a(\ce{H3O+})\cdot a(\ce{OH-})) = -\lg(a(\ce{H3O+})) -\lg(a(\ce{OH-}))}
+Mit der Einführung der pH- und pOH-Werte gelten demnach folgende Beziehungen\zitat{MWG}:
+\formel{pH}{\mathrm{pH} \equiv -\lg(a(\ce{H3O+}))}
+\formel{pOH}{\mathrm{pOH} \equiv -\lg(a(\ce{OH-}))}
+\formel{fin}{\mathrm{pH} + \mathrm{pOH} = -\lg(1 \cdot 10^{-14}) = 14}
+In reinem Wasser gilt pH = pOH = 7. Saure Lösungen weisen demnach einen pH-Wert von unter 7 auf, alkalische Lösungen folglich einen pH-Wert über 7.
+
+Um die 'Stärke' einer Säure (\ce{HA}) zu bestimmen, wird über das MWG die Säurekonstante $K_{\mathrm{S}}$ eingeführt.
+\cformel[mwgs]{HA_{(aq)} + H2O_{(l)} <=> H3O^{+}_{(aq)} + A^{-}_{(aq)}}
+\formel{ks1}{K = \frac{a(\ce{H3O+})\cdot a(\ce{A-})}{a(\ce{H2O}) \cdot a(\ce{HA})}}
+\formel{ks2}{K \cdot a(\ce{H2O}) \equiv K_{\mathrm{S}} = \frac{a(\ce{H3O+})\cdot a(\ce{A-})}{a(\ce{HA})}}
+
+Analog zum pH-Wert, kann auch ein p$K_{\mathrm{S}}$-Wert definiert werden:
+\formel{pKS}{\mathrm{p}K_{\mathrm{S}} \equiv -\lg(K_{\mathrm{S}})}
+Da bei starken Säuren die Säurekonstante typischerweise sehr groß ist, da sie nahezu vollständig in Wasser dissoziieren,
+ist die logarithmische Schreibweise praktikabler. Das bedeutet auch, dass je kleiner der p$K_{\mathrm{S}}$-Wert einer Säure ist,
+desto stärker diese Säure in Wasser dissoziiert.
+Salzsäure (\ce{HCl}) besitzt bei $T$ = 298 K beispielsweise einen p$K_{\mathrm{S}}$-Wert von $-7$ und gilt damit als starke Säure.\zitat{MWG}\\
+Demnach kann angenommen werden, dass die Aktivität der Hydronium-Ionen (\ce{H3O+}) ungefähr der Anfangsaktivität der Säure entspricht.
+\formel{etwa}{a(\ce{H3O+}) \approx a_{0}(\ce{HCl})}
+\formel{hs}{-\lg(a(\ce{H3O+})) \equiv \mathrm{pH} \approx -\lg(a_{0}(\ce{HCl}))}\\
+
+Um den pH-Verlauf zu visualisieren, kann neben dem Messen mit Indikatorpapier die Lösung mit einer Indikatorlösung versetzt werden.
+Indikatorenlösungen sind im Prinzip selbst Säuren, deren konjugierte Basen eine andere Farbe aufweisen. Ein Beispiel dafür ist Thymolphthalein,
+welches in sauren und neutralen Lösungen farblos ist und in basischen Lösungen eine bläuliche Farbe besitzt. Der Farbumschlag setzt dabei zwischen pH $9.3$ und pH $10.6$ ein.\zitat{tym67}
+Bei einer Titration ist es demnach sinnvoll, einen Indikator zu wählen, dessen Umschlagspunkt in etwa um den sog. Äquivalenzpunkt (ÄP) liegt.
+Der Äquivalenzpunkt ist definiert als der Punkt, an welchem die Stoffmenge $n$ der vorgelegten Säure der Stoffmenge der zugegebenen Base entspricht, bzw. an welchem die gesamte Säure umgesetzt wurde.
+
+\bild
+		{tit.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Titrationskurve von Essig- und Salzsäure.%Text, der unter dem Bild erscheint
+		\zitat{titr67}}			%Name der Quelle im Literaturverzeichnis
+		{scale=0.55}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. p: spezielle Seite für Abbildungen und Tabellen, Kombinationen möglich, Versuch der Platzierung gemäß Reihenfolge.
+
+Bei HCl liegt der Äquivalenzpunkt am Neutralpunkt (def. pH = 7),
+da aber der pH-Wert durch Zugabe einer Natronlauge (\ce{NaOH}) rasant im basischen Bereich liegt, ist die Verwendung von Thymolphthalein ausreichend, um den ÄP zu bestimmen.
+
+Am ÄP gilt also für Salzsäure und Natronlauge:
+\formel{sf}{n_{\ce{HCl}} = n_{\ce{NaOH}}}
+\formel{sf2}{c_{\ce{HCl}} \cdot V_{\ce{HCl}} = c_{\ce{NaOH}} \cdot V_{\ce{NaOH}}}
+\formel{sf3}{c_{\ce{HCl}} = \frac{c_{\ce{NaOH}} \cdot V_{\ce{NaOH}}}{V_{\ce{HCl}}}}
+
+
+
+\subsubsection{Experimenteller Teil}
+
+Ein 100 mL Messkolben wurde von den Assistenten übergeben. Dieser enthielt eine Salzsäurelösung unbekannter Konzentration.
+Der Messkolben wurde auf 100 mL mit demineralisiertem Wasser gefüllt. Nach dem Auffüllen war mittels einer Titration die Konzentration der Salzsäurelösung des Messkolbens zu bestimmen.
+Zur Titration wurde Natronlauge ($0.0979 \ \mathrm{\frac{mol}{L}}$) verwendet.
+
+Um den Umschlagsbereich grob zu bestimmen, wurden zunächst 20 mL aus dem Messkolben mit einer Vollpipette entnommen und in einen Weithalserlenmeyerkolben gegeben.
+Der Erlenmeyerkolben wurde auf 100 bis 120 mL demin. Wasser gefüllt und es wurden sechs Tropfen Thymolphthalein dazugegeben.
+Es wurde nach jedem mL zugegebener Natronlauge ein Tropfen aus dem Weithalserlenmeyerkolben mit einem Glasstab entnommen
+und auf ein Stück Universalindikatorpapier getropft.
+
+Nach Zugabe von 17 mL Natronlauge war ein hellblauer Farbumschlag zu sehen. Die Messungen wurden nach 34 mL zugegebener Natronlauge beendet.
+
+Die Titration wurde wiederholt, um den Umschlagsbereich genauer zu bestimmen.
+Ein hellblauer Farbumschlag war nach 16.3 mL zugegebener Natronlauge zu beobachten.
+\newpage
+\subsubsection{Ergebnisse und Diskussion}
+
+Das genaue Volumen des zugegebenen demin. Wassers in den Erlenmeyerkolben ist de facto irrelevant,
+da allein die Stoffmenge an Salzsäure für den Umschlagspunkt relevant ist.
+Zu viel demin. Wasser kann dennoch kontraproduktiv sein,
+da der Farbstoff weniger intensiv erscheint und nach jeder Zugabe die Lösung gründlicher durchmischt werden muss,
+um Konzentrationsgradienten zu vermeiden.
+
+ Die ermittelten pH-Werte wurden in \prettyref{fig: pH_stark.png} graphisch dargestellt.
+
+\bild
+		{pH_stark.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Gemessene pH-Werte aufgetragen gegen das Volumen der zugegebenen NaOH-Maßlösung.%Text, der unter dem Bild erscheint
+		}			%Name der Quelle im Literaturverzeichnis
+		{scale=1}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. p: spezielle Seite für Abbildungen und Tabellen, Kombinationen möglich, Versuch der Platzierung gemäß Reihenfolge.
+
+Es ist eine Ähnlichkeit zu der theoretischen Titrationskurve in \prettyref{fig: tit.png} zu erkennen, allerdings nicht mit einem derartig 'scharfen' Umschlag.
+Dies lässt sich wahrscheinlich darauf zurückführen, dass der Erlenmeyerkolben nicht nach jedem zugegebenen Milliliter stark genug geschwenkt wurde,
+weshalb einzelne Tropfen möglicherweise einen lokalen Überschuss beinhalteten. Außerdem musste der pH-Wert nach Augenmaß ermittelt werden,
+da Farbunterschiede keine absoluten Werte ermöglichen.
+
+Aus dem zugegebenen Volumen ließ sich die Konzentration der Salzsäurelösung mittels Gl. \prettyref{eq: sf3} ermitteln.
+\formel{sf5}{c_{\ce{HCl}} = \frac{0.0979 \ \mathrm{\frac{mol}{L}} \cdot 16.3\mathrm{\ mL}}{20\mathrm{\ mL}} = 0.080\ \mathrm{\frac{mol}{L}}}
+
+Die ermittelte Konzentration stimmte mit der Zielkonzentration von $0.08 \ \mathrm{\frac{mol}{L}}$ überein und wich damit nicht um mehr als $\pm0.01 \ \mathrm{\frac{mol}{L}}$ ab.
+
+Mit der Gl. \prettyref{eq: hs} lässt sich nun der theoretische pH-Wert vor der Zugabe von Natronlauge berechnen.
+Hier wird die Aktivität näherungsweise mit der Konzentration gleichgesetzt, wobei $c^{\circ}$ die Standardkonzentration von $1\ \mathrm{\frac{mol}{L}}$ ist.
+Da die Lösung im Erlenmeyerkolben ca. auf das fünffache Volumen verdünnt wurde, wird die ermittelte Konzentration durch 5 geteilt.
+
+\formel{hh9}{\mathrm{pH} \approx -\lg(\frac{\frac{1}{5} \cdot [\ce{HCl}]_{0}}{c^{\circ}})}
+\formel{hh10}{\mathrm{pH} \approx -\lg(\frac{\frac{1}{5} \cdot 0.080\ \mathrm{\frac{mol}{L}}}{1.0\ \mathrm{\frac{mol}{L}}}) = 1.8}
+Der erste gemessene pH-Wert in \prettyref{fig: pH_stark.png} stimmt also grob mit dem theoretischen Wert überein.
+
+\subsubsection{Zusammenfassung}
+
+Es konnte mit einer NaOH-Maßlösung sowohl eine theoriekonforme Titrationskurve einer Salzsäurelösung erstellt werden
+als auch die genaue Konzentration der Salzsäurelösung ermittelt werden,
+wobei die Fehlertoleranz innerhalb des zulässigen Bereichs lag.
+
+\subsubsection{Sicherheit und Entsorgung}
+		
+Die für den Versuch verwendeten Chemikalien sind in \prettyref{tab: Chemikalien} mit Gefahrensymbolen, H- und P-Sätzen sowie Hinweisen zur Entsorgung aufgeführt.\zitat{test}\zitat{indikator1} Verwendete KMR-Stoffe sind in \prettyref{tab: KMR_leer} aufgeführt.\zitat{test}
+	
+\langetabelle
+	{Chemikalien}
+	{Verwendete Chemikalien.}
+	{H}  % hier ggf. ein großes H eintragen, wenn die Tabelle sonst im Anhang verschwindet
+	{l p{1.9cm} p{2.2cm} p{4.5cm} c}
+	{Substanz & Symbol & H-Sätze & P-Sätze & Entsorgung \\}
+	{ % Erster Stoff
+
+	\ce{NaOH}
+		& \begin{tabular}[t]{l} GHS05 \end{tabular}
+		& 290, 314
+		& 234, 260, 280, \newline 303+361+353, \newline 304+340+310, \newline 305+351+338,
+		& (1) \\
+
+	\ce{HCl} (konz.)
+		& \begin{tabular}[t]{l} GHS05 \\ GHS07 \end{tabular}
+		& 290, 314 \newline 335 
+		& 234, 261, 271, 280, \newline 303+361+353, \newline 305+351+338,
+		& (2) \\
+
+	\ce{Thymolphthalein 0,1 \% in Ethanol}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS07 \end{tabular}
+		& 225, 319 
+		&  210, 233, 240, 241, \newline 242, 305+351+338
+		& (3) \\
+	}
+
+\langetabelle
+	{KMR_leer}
+	{Verwendete kanzerogene, mutagene oder reproduktionstoxische Gefahrstoffe (KMR).}
+	{H}
+	{l P{3.8cm} P{2.4cm} P{3.5cm} c}
+	{Substanz & H-Sätze & KMR-Einstufung & Verwendete Menge & Entsorgung \\}
+	{ - & - & - & - & - \\}
+	
+Entsorgung: \\
+\begin{itemize}
+	\item[(1)] Die Lösung wurde im Behälter für andere Basen entsorgt.
+	\item[(2)] Die Lösung wurde im Behälter für nicht-nitrathaltige Säuren entsorgt.
+    \item[(3)] Die titrierte Lösung wurde im Behälter für andere Basen entsorgt.
+\end{itemize}	
+
+
+\begin{thebibliography}{4} %manuelles Quellenverzeichnis
+
+	\bibitem{Arr}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{345-346}.
+
+	\bibitem{konj}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{346-347}.
+
+	\bibitem{MWG}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{348-352}.
+
+	\bibitem{tym67}
+						{E. Riedel, H. Meyer}, 
+			\textit	{Allgemeine und Anorganische Chemie}, 
+						{12. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2018}, 
+			S.			{220}.
+
+	\bibitem{titr67}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{365}.
+
+	\bibitem{test}
+						{DGUV}, 
+						„{GESTIS-Stoffdatenbank}“, zu finden unter 
+			\url		{https://gestis.dguv.de/}, 
+			\textbf	{01.11.2026}.
+	
+	\bibitem{indikator1}
+						{Carl Roth}, 
+						„{Sicherheitsdatenblatt: Thymolphthalein - Indikatorlösung}“, zu finden unter 
+			\url		{https://www.carlroth.com/}, 
+			\textbf	{01.11.2026}.
+			
+\end{thebibliography}
+
+%---------------------------------------------------------------------------------------------------------------------------------
+\newpage
+
+	
+\subsection{Titration einer schwachen Säure}
+
+\subsubsection{Einleitung und Aufgabenstellung}
+
+Es war die Konzentration einer Essigsäurelösung mittels Titration in zwei Durchgängen zu bestimmen.
+Dabei waren die gemessenen pH-Werte aus dem ersten Durchgang graphisch aufzutragen.
+
+\subsubsection{Theoretischer Hintergrund}
+
+Anders als starke Säuren, dissoziieren schwache Säuren nicht vollständig in wässrigen Lösungen.
+Essigsäure (\ce{CH3COOH}) ist mit einem p$K_{\mathrm{S}}$-Wert von $+4.75$ ein Beispiel für eine schwache Säure.\zitat{scs}
+
+Da schwache Säuren nicht vollständig dissoziieren, kann Folgendes näherungsweise angenommen werden:
+\formel{ess1}{a(\ce{A-}) \approx a(\ce{H3O+})}
+\formel{ess2}{a(\ce{HA}) \approx a_{0}(\ce{HA})}
+In das MWG \prettyref{eq: kses} eingesetzt ergibt die Näherung für den pH-Wert einer schwachen Säure in wässriger Lösung \prettyref{eq: hh5}:
+\formel{kses}{K_{\mathrm{S}} = \frac{a(\ce{H3O+}) \cdot a({\ce{A-}})}{a(\ce{HA})}}
+\formel{hh1}{K_{\mathrm{S}} = \frac{a(\ce{H3O+})^2}{a_{0}(\ce{HA})}}
+\formel{hh2}{a(\ce{H3O+}) = \sqrt{a_{0}(\ce{HA}) \cdot K_{\mathrm{S}}}}
+\formel{hh3}{-\lg(a(\ce{H3O+})) = -\frac{1}{2}\lg(a_{0}(\ce{HA}) \cdot K_{\mathrm{S}})}
+\formel{hh4}{\mathrm{pH} = \frac{-\lg(a_{0}(\ce{HA})) -\lg(K_{\mathrm{S}})}{2}}
+\formel{hh5}{\mathrm{pH} = \frac{\mathrm{p}K_{\mathrm{S}} -\lg(a_{0}(\ce{HA}))}{2}}
+
+Der Dissoziations- bzw. der Protolysegrad $\alpha$ lässt sich ähnlich einführen. Dieser ist als Verhältnis zwischen der Konzentration der protolysierten Säure und der Anfangskonzentration der Säure definiert.
+Alternativ lässt sich dieser als Verhältnis zwischen der Konzentration der Hydronium-Ionen (\ce{H3O+}) und der Anfangskonzentration der Säure definieren.\zitat{alpha}
+\formel{a1}{\alpha = \frac{[\ce{HA}]_{0} - [\ce{HA}]}{[\ce{HA}]_{0}} = \frac{[\ce{A-}]}{[\ce{HA}]_{0}} = \frac{[\ce{H3O+}]}{[\ce{HA}]_{0}}}
+Dabei nimmt der Protolysegrad einen Wert zwischen 0 und 1 an, wobei ein Wert von 1 eine vollständige Dissoziation bedeutet,
+während ein Wert von 0 absolut keine Dissoziation beschreibt.\\
+
+Für das MWG kann näherungsweise angenommen werden, dass die Aktivität in etwa gleich der Konzentration ist. Dabei ist $c^{\circ} = 1\ \mathrm{\frac{mol}{L}}$:
+\formel{n}{a(\mathrm{X}) \approx \frac{[\mathrm{X}]}{c^{\circ}}}
+\formel{mwg6}{K_{\mathrm{S}} = \frac{a(\ce{H3O+}) \cdot a({\ce{A-}})}{a(\ce{HA})} \approx \frac{[\ce{H3O+}] \cdot [{\ce{A-}}]}{[\ce{HA}] \cdot c^{\circ}}}
+\formel{mwg7}{K_{\mathrm{S}} \cdot c^{\circ} \approx \frac{[\ce{H3O+}] \cdot [{\ce{A-}}]}{[\ce{HA}]_{0} \cdot (1-\alpha)}}
+\formel{mwg8}{K_{\mathrm{S}} \cdot c^{\circ} \approx \frac{[\ce{HA}]_{0} \cdot \alpha^2}{1-\alpha}}
+\formel{mwg8}{\frac{K_{\mathrm{S}} \cdot c^{\circ}}{[\ce{HA}]_{0}}\approx \frac{\alpha^2}{1-\alpha}}
+
+$\frac{\alpha^2}{1-\alpha}$ kann durch eine Taylor-Reihe ausgedrückt werden:
+\formel{taylor}{\frac{\alpha^2}{1-\alpha} = \alpha^2 + \alpha^3 + \alpha^4 + ...}
+
+Für schwache Säuren gilt $\alpha << 1$, weshalb die Taylor-Reihe nach dem ersten Term abgebrochen wird:
+\formel{taylor2}{\frac{\alpha^2}{1-\alpha} \approx \alpha^{2}}
+\formel{mwg9}{\frac{K_{\mathrm{S}} \cdot c^{\circ}}{[\ce{HA}]_{0}} \approx \alpha^2}
+
+Nach $\alpha$ umgestellt ergibt sich das Ostwald'sche Verdünnungsgesetz für schwache Säuren\zitat{alpha}:
+\formel{ost}{\alpha \approx \sqrt{\frac{K_{\mathrm{S}} \cdot c^{\circ}}{[\ce{HA}]_{0}}}}
+
+Nach dem Gesetz hängt die Dissoziation von schwachen Säuren von ihrer Anfangskonzentration ab.
+Schwach konzentrierte Säuren dissoziieren also stärker als stark konzentrierte Säuren.
+Als Beispiel: Für eine \ce{CH3COOH}-Konzentration von 0.1 $\mathrm{\frac{mol}{L}}$ ergibt sich folgender Protolysegrad:
+\formel{bsp}{\alpha \approx \sqrt{\frac{10^{-4.75} \cdot 1.0\ \mathrm{\frac{mol}{L}}}{0.1\ \mathrm{\frac{mol}{L}}}} = 1.3\ \%}
+
+Bei der Titrationskurve (\prettyref{fig: titcopy.png}) lässt sich zeigen, dass durch den geringen Protolysegrad der pH-Wert nicht allzu niedrig ist und Essigsäure in Kombination mit Acetat als eine Art Puffer fungiert.
+Das hat den Effekt, dass die Zugabe von Hydroxid-Ionen (\ce{OH-}) durch eine Base den pH-Wert nicht drastisch ändert.
+Außerdem liegt der Äquivalenzpunkt nicht in der Nähe des Neutralpunktes,
+da bei einem vollständigen Umsatz der Essigsäure die konjugierten Basen - die Acetat-Ionen (\ce{CH3COO-}) - basisch reagieren,
+weshalb der Umschlagspunkt im basischen Milieu liegt. Zum Titrieren eignet sich hier Thymolphthalein, da der Farbumschlag im ähnlichen pH-Bereich $(9.3 - 10.6)$ vorliegt.\zitat{tym}
+
+\bild
+		{titcopy.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Titrationskurve von Essig- und Salzsäure.%Text, der unter dem Bild erscheint
+		\zitat{titr}}			%Name der Quelle im Literaturverzeichnis
+		{scale=0.55}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. p: spezielle Seite für Abbildungen und Tabellen, Kombinationen möglich, Versuch der Platzierung gemäß Reihenfolge.
+
+Der Äquivalenzpunkt lässt sich identisch zu einer starken Säure berechnen:
+\formel{scf}{n_{\ce{CH3COOH}} = n_{\ce{NaOH}}}
+\formel{scf2}{[\ce{CH3COOH}] \cdot V_{\ce{CH3COOH}} = [\ce{NaOH}] \cdot V_{\ce{NaOH}}}
+\formel{scf3}{[\ce{CH3COOH}] = \frac{[\ce{NaOH}] \cdot V_{\ce{NaOH}}}{V_{\ce{CH3COOH}}}}
+
+\subsubsection{Experimenteller Teil}
+
+Ein 100 mL Messkolben wurde von den Assistenten übergeben. Dieser enthielt eine Essigsäurelösung unbekannter Konzentration.
+Der Messkolben wurde auf 100 mL mit demineralisiertem Wasser gefüllt. Nach dem Auffüllen war mittels einer Titration die Konzentration der Essigsäurelösung des Messkolbens zu bestimmen.
+Zur Titration wurde Natronlauge ($0.0979 \ \mathrm{\frac{mol}{L}}$) verwendet.
+
+Um den Umschlagsbereich grob zu bestimmen, wurden zunächst 20 mL aus dem Messkolben mit einer Vollpipette entnommen und in einen Weithalserlenmeyerkolben gegeben.
+Der Erlenmeyerkolben wurde auf 100 bis 120 mL demin. Wasser gefüllt und es wurden sechs Tropfen Thymolphthalein dazugegeben.
+Es wurde nach jedem mL zugegebener Natronlauge ein Tropfen aus dem Weithalserlenmeyerkolben mit einem Glasstab entnommen
+und auf ein Stück Universalindikatorpapier getropft.
+
+Nach Zugabe von 21 mL Natronlauge war ein hellblauer Farbumschlag zu sehen. Die Messungen wurden nach 42 mL zugegebener Natronlauge beendet.
+
+Die Titration wurde wiederholt, um den Umschlagsbereich genauer zu bestimmen.
+Ein hellblauer Farbumschlag war nach 20.6 mL zugegebener Natronlauge zu beobachten.
+
+\subsubsection{Ergebnisse und Diskussion}
+
+Wie schon bei der starken Säure in 6.3 ist das genaue Volumen demin. Wasser im Weithalserlenmeyerkolben irrelevant,
+da für die zu ermittelnden Konzentrationen allein die Stoffmengen relevant sind.
+
+Die ermittelten pH-Werte wurden in \prettyref{fig: pH_schwach.png} graphisch dargestellt.
+
+\bild
+		{pH_schwach.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Gemessene pH-Werte aufgetragen gegen das Volumen der zugegebenen NaOH-Maßlösung.%Text, der unter dem Bild erscheint
+		}			%Name der Quelle im Literaturverzeichnis
+		{scale=0.90}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page;
+
+\newpage
+Aus der \prettyref{fig: pH_schwach.png} geht hervor, dass im Vergleich zu einer starken Säure (Abb. 6.3.\ref{fig: pH_stark.png}) der pH-Wert nicht genauso stark ansteigt.
+Stattdessen stieg der pH-Wert mit jedem zugegebenen Milliliter Natronlauge zwar nicht linear, allerdings auch nicht schlagartig an,
+was auf die Pufferwirkung einer schwachen Säure zurückzuführen ist.
+Der Äquivalenzpunkt ist aus der Abbildung nicht direkt abzulesen, da der eindeutige Umschlag nicht zu identifizieren ist.
+Dies liegt wahrscheinlich an der natürlichen Ungenauigkeit von Universalindikatoren in Papierform, da diese keinen absoluten Wert wiedergeben
+und ein Beobachter den pH-Wert farblich einordnen muss.
+
+Aus dem zugegebenen Volumen ließ sich die Konzentration der Essigsäurelösung mittels Gl. \prettyref{eq: scf3} ermitteln.
+\formel{scf4}{[\ce{CH3COOH}] = \frac{0.0979 \ \mathrm{\frac{mol}{L}} \cdot 20.6\mathrm{\ mL}}{20\mathrm{\ mL}} = 0.10\ \mathrm{\frac{mol}{L}}}
+
+Die ermittelte Konzentration stimmte mit der Zielkonzentration von $0.10 \ \mathrm{\frac{mol}{L}}$ überein und wich damit nicht um mehr als $\pm0.01 \ \mathrm{\frac{mol}{L}}$ ab.
+
+Mit der Gl. \prettyref{eq: hh5} lässt sich nun der theoretische pH-Wert vor der Zugabe von Natronlauge berechnen.
+Hier wird die Aktivität näherungsweise mit der Konzentration gleichgesetzt.
+Da die Lösung im Erlenmeyerkolben ca. auf das fünffache Volumen verdünnt wurde, wird die ermittelte Konzentration durch 5 geteilt.
+\formel{hh6}{\mathrm{pH} \approx \frac{\mathrm{p}K_{\mathrm{S}} -\lg(\frac{\frac{1}{5} \cdot [\ce{HA}]_{0}}{c^{\circ}})}{2}}
+\formel{hh7}{\mathrm{pH} \approx \frac{4.75 - \lg(\frac{\frac{1}{5} \cdot 0.1\ \mathrm{\frac{mol}{L}}}{1.0\ \mathrm{\frac{mol}{L}}})}{2} = 3.2}
+Der erste gemessene pH-Wert in \prettyref{fig: pH_schwach.png} stimmt damit nur teilweise mit dem theoretischen Wert überein,
+was wahrscheinlich auf die Ungenauigkeit des Indikatorpapiers zurückzuführen ist.
+\subsubsection{Zusammenfassung}
+
+Es konnte mit einer NaOH-Maßlösung sowohl eine qualitativ theoriekonforme Titrationskurve einer Essigsäurelösung erstellt werden
+als auch die genaue Konzentration der Essigsäurelösung ermittelt werden,
+wobei die Fehlertoleranz innerhalb des zulässigen Bereichs lag.
+
+\subsubsection{Sicherheit und Entsorgung}
+
+Die für den Versuch verwendeten Chemikalien sind in \prettyref{tab: Chemikalien2} mit Gefahrensymbolen, H- und P-Sätzen sowie Hinweisen zur Entsorgung aufgeführt.\zitat{hauke2}\zitat{indikator2} Verwendete KMR-Stoffe sind in \prettyref{tab: KMR_leer2} aufgeführt.\zitat{hauke2}		
+
+\langetabelle
+	{Chemikalien2}
+	{Verwendete Chemikalien.}
+	{H}  % hier ggf. ein großes H eintragen, wenn die Tabelle sonst im Anhang verschwindet
+	{l p{1.9cm} p{2.2cm} p{3cm} c}
+	{Substanz & Symbol & H-Sätze & P-Sätze & Entsorgung \\}
+	{ % Erster Stoff
+
+	\ce{NaOH}
+		& \begin{tabular}[t]{l} GHS05 \end{tabular}
+		& 290, 314
+		& 234, 260, 280, \newline 303+361+353, \newline 304+340+310, \newline 305+351+338,
+		& (1) \\
+
+	\ce{CH3COOH}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS05 \end{tabular}
+		& 226, 314 
+		& 210, 280 \newline 301+330+331, \newline 303+361+353, \newline 305+351+338, 310
+		& (2) \\
+
+
+	\ce{Thymolphthalein 0,1 \% in Ethanol}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS07 \end{tabular}
+		& 225, 319 
+		&  210, 233, 240, 241, \newline 242, 305+351+338
+		& (3) \\
+
+    }
+
+\langetabelle
+	{KMR_leer2}
+	{Verwendete kanzerogene, mutagene oder reproduktionstoxische Gefahrstoffe (KMR).}
+	{H}
+	{l P{3.8cm} P{2.4cm} P{3.5cm} c}
+	{Substanz & H-Sätze & KMR-Einstufung & Verwendete Menge & Entsorgung \\}
+	{ - & - & - & - & - \\}
+	
+Entsorgung: \\
+\begin{itemize}
+    \item[(1)] Die Lösung wurde im Behälter für andere Basen entsorgt.
+	\item[(2)] Die Lösung wurde im Behälter für nicht-nitrathaltige Säuren entsorgt.
+    \item[(3)] Die titrierte Lösung wurde im Behälter für andere Basen entsorgt.
+\end{itemize}	
+
+\begin{thebibliography}{4}		%manuelles Quellenverzeichnis
+
+
+	\bibitem{scs}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{350}. 
+
+	\bibitem{alpha}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{353}.
+
+	\bibitem{tym}
+						{E. Riedel, H. Meyer}, 
+			\textit	{Allgemeine und Anorganische Chemie}, 
+						{12. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2018}, 
+			S.			{220}.
+
+	\bibitem{titr}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{365}.
+
+	\bibitem{hauke2}
+						{DGUV}, 
+						„{GESTIS-Stoffdatenbank}“, zu finden unter 
+			\url		{https://gestis.dguv.de/}, 
+			\textbf	{01.11.2026}.
+
+	\bibitem{indikator2}
+						{Carl Roth}, 
+						„{Sicherheitsdatenblatt: Thymolphthalein - Indikatorlösung}“, zu finden unter 
+			\url		{https://www.carlroth.com/}, 
+			\textbf	{01.11.2026}.
+
+
+\end{thebibliography}
+
+%--------------------------------------------------------------------------------------------------------------------------------------
+\newpage
+	
+\subsection{Pufferwirkung}
+
+\subsubsection{Einleitung und Aufgabenstellung}
+
+Es war der Wirkungsbereich eines Puffers zu beschreiben und den Umschlagsbereich mit einer ungepufferten Lösung zu vergleichen.
+Es waren die Halbäquivalenzpunkte von einer Essigsäure- und Ammoniaklösung zu bestimmen und aus denen die Basen- und Säurekonstanten zu ermitteln.
+
+\subsubsection{Theoretischer Hintergrund}
+
+Schwache Säuren dissoziieren in wässrigen Lösungen unvollständig.
+In einem Puffersystem wird diese Eigenschaft ausgenutzt, da der Zusatz einer Base den pH-Wert der Lösung nur geringfügig verändert.
+\cformel[p1]{HA_{(aq)} + H2O_{(l)} <=> A^{-}_{(aq)} + H3O^{+}_{(aq)}}
+\formel{p2}{K_{\mathrm{S}} = \frac{a(\ce{H3O+}) \cdot a(\ce{A-})}{a(\ce{HA})}}
+\formel{p3}{a(\ce{H3O+})  = \frac{K_{\mathrm{S}} \cdot a(\ce{HA})}{a(\ce{A-})}}
+\formel{p4}{-\lg(a(\ce{H3O+})) \equiv \mathrm{pH} = -\lg(\frac{K_{\mathrm{S}} \cdot a(\ce{HA})}{a(\ce{A-})})}
+\formel{p5}{\mathrm{pH} = -\lg(K_{\mathrm{S}}) - \lg(\frac{a(\ce{HA})}{a(\ce{A-})})}
+
+Folglich lässt sich für Puffersysteme die Henderson-Hasselbalch-Gleichung bzw. die Puffergleichung herleiten\zitat{hhg}:
+\formel{p6}{\mathrm{pH} = \mathrm{p}K_{\mathrm{S}} + \lg(\frac{a(\ce{A-})}{a(\ce{HA})})}
+
+Die Puffergleichung kann ebenfalls für schwache Basen hergeleitet werden:
+\cformel[kb1]{B_{(aq)} + H2O_{(l)} <=> OH^{-}_{(aq)} + HB^{+}_{(aq)}}
+
+Analog zum $K_{\mathrm{S}}$-Wert (Gl.\prettyref{eq: ks2}) kann auch ein $K_{\mathrm{B}}$-Wert definiert werden:
+\formel{kb2}{K' \cdot a(\ce{H2O}) \equiv K_{\mathrm{B}} = \frac{a(\ce{OH-})\cdot a(\ce{HB+})}{a(\ce{B})}}
+\formel{kb3}{a(\ce{OH-})  = \frac{K_{\mathrm{B}} \cdot a(\ce{B})}{a(\ce{HB+})}}
+\formel{kb4}{-\lg(a(\ce{OH-})) \equiv \mathrm{pOH} = -\lg(\frac{K_{\mathrm{B}} \cdot a(\ce{B})}{a(\ce{HB+})})}
+\formel{kb5}{\mathrm{pOH} = -\lg(K_{\mathrm{B}}) - \lg(\frac{a(\ce{B})}{a(\ce{HB+})})}
+\formel{kb6}{\mathrm{pOH} = \mathrm{p}K_{\mathrm{B}} + \lg(\frac{a(\ce{HB+})}{a(\ce{B})})}
+
+Der Halbäquivalenzpunkt (HÄP) ist demnach definiert als der Punkt, wo die Hälfte der zu titrierenden Säure bzw. Base umgesetzt wurde.
+Im Falle eines Puffersystems liegt die Säure bzw. Base folglich im Verhältnis 1:1 zu seiner konjugierten Base bzw. Säure vor.\\
+Es gilt für einen sauren Puffer am HÄP (wie in \prettyref{fig: puffer.png}) also:
+\formel{gleich1}{[\ce{HA}] = [\ce{A-}]}
+\formel{gleich2}{\frac{a(\ce{A-})}{a(\ce{HA})} \approx \frac{[\ce{A-}]}{[\ce{HA}]}}
+\formel{gleich3}{\mathrm{pH} = \mathrm{p}K_{\mathrm{S}} + \lg(1) = \mathrm{p}K_{\mathrm{S}} + 0}
+\formel{gleich4}{\mathrm{pH} = \mathrm{p}K_{\mathrm{S}}}
+
+\bild
+		{puffer.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Pufferbereich eines Essigsäure-Acetat-Puffers.%Text, der unter dem Bild erscheint
+		\zitat{puffer}}			%Name der Quelle im Literaturverzeichnis
+		{scale=0.70}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page;
+
+Innerhalb des Pufferbereiches ist der pH-Wert der Lösung relativ stabil,
+sofern die Stoffmengenanteile der schwachen Säure und der konjugierten Base jeweils nicht unter 10 \% fallen.
+
+Analog gilt für einen basischen Puffer am HÄP folgendes:
+\formel{gleich5}{[\ce{B}] = [\ce{HB+}]}
+\formel{gleich6}{\frac{a(\ce{HB+})}{a(\ce{B})} \approx \frac{[\ce{HB+}]}{[\ce{B}]}}
+\formel{gleich7}{\mathrm{pOH} = \mathrm{p}K_{\mathrm{B}}}
+
+
+\subsubsection{Experimenteller Teil}
+
+Es wurden 25 mL einer Essigsäurelösung (0.1 $\mathrm{\frac{mol}{L}}$) in ein Becherglas überführt.
+Für die Titration wurde als Maßlösung eine Natronlauge (0.0979 $\mathrm{\frac{mol}{L}}$) verwendet.
+In das Becherglas wurden vier Tropfen Thymolphthalein dazugegeben.
+Ein hellblauer Farbumschlag war nach 26.0 mL Natronlauge zu beobachten.\\
+Ein zweites Becherglas wurde mit 25 mL der gleichen Essigsäurelösung befüllt
+und es wurden 13.0 mL Natronlauge in die Lösung titriert.
+Mit einem pH-Meter wurde ein pH-Wert von 4.46 gemessen.
+
+\bild
+		{m2.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Gemessener pH-Wert des Essigsäurepuffers.%Text, der unter dem Bild erscheint
+		}			%Name der Quelle im Literaturverzeichnis
+		{scale=0.07}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page;
+
+Aus dem zweiten Becherglas wurden 10 mL in jeweils zwei Reagenzgläser mit drei Tropfen einer Thymolblaulösung überführt.
+Beide Lösungen verfärbten sich nach dem Schütteln leicht gelblich.
+Bei der Zugabe einer Salzsäurelösung (1 $\mathrm{\frac{mol}{L}}$) war ein pinker Farbumschlag nach 10 Tropfen zu beobachten.
+Bei der Zugabe einer Natronlauge (1 $\mathrm{\frac{mol}{L}}$) war nach 6 Tropfen ein bläulicher Umschlag zu erkennen.\\
+Zwei weitere Reagenzgläser wurden präpariert und mit 10 mL demin. Wasser und 3 Tropfen Thymolblau befüllt.
+Bei der Zugabe der Salzsäurelösung war ein pinker Farbumschlag nach 3 Tropfen zu beobachten.
+Die Zugabe von zwei Tropfen der Natronlauge bewirkte einen blauen Umschlag.\\
+
+25 mL einer Ammoniaklösung (0.1 $\mathrm{\frac{mol}{L}}$) wurde mit drei Tropfen Methylrot in ein Becherglas überführt und mit Salzsäure titriert.
+Die Salzsäurelösung sollte eine Konzentration von $0.1 \mathrm{\frac{mol}{L}}$ besitzen.
+Bei den ersten zwei Titrationen wurde ein pinker Farbumschlag nach weniger als 3 mL zugegebener Salzsäurelösung beobachtet.
+In der dritten Titration wurde die Salzsäurelösung erneut angesetzt und ein roter Farbumschlag war nach 1.5 mL zugegebener Salzsäure zu beobachten.
+Weitere 25 mL der Ammoniaklösung wurden in ein anderes Becherglas überführt, in welches 0.75 mL der Salzsäurelösung hinzugegeben wurden.
+Mit einem pH-Meter wurde ein pH-Wert von 9.31 gemessen.
+
+\bild
+		{m1.png}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Gemessener pH-Wert des Ammoniakpuffers.%Text, der unter dem Bild erscheint
+		}			%Name der Quelle im Literaturverzeichnis
+		{scale=0.08}		%angle, draft, scale, height, width
+		{h}				%h: here, t: top, b: bottom, p: page;
+
+\subsubsection{Ergebnisse und Diskussion} 
+
+Durch das Versetzen der Essigsäurelösung mit 13.0 mL Natronlauge wurde genau die Hälfte der Essigsäure in Acetat-Ionen umgesetzt.
+Nach der Puffergleichung (Gl. \prettyref{eq: p6}) liegen sowohl Essigsäure als auch Acetat in der gleichen Konzentration vor,
+weshalb der pH-Wert der Lösung gleich dem p$K_{\mathrm{S}}$-Wert \prettyref{eq: gleich4} entsprechen sollte.
+\formel{b1}{\mathrm{pH_{gem.}} = \mathrm{p}K_{\mathrm{S, gem.}} = +4.46}
+Der Literaturwert\zitat{be} vom p$K_{\mathrm{S}}$-Wert von Essigsäure beträgt +4.75. Die entspricht einem Fehler von 6.11 \%,
+was wahrscheinlich auf die Ungenauigkeit des pH-Meters zurückzuführen ist.
+Für die Säurekonstanten gilt dann dementsprechend:
+\formel{k1}{K_{\mathrm{S}} = 10^{-\mathrm{p}K_{\mathrm{S}}}}
+\formel{k2}{K_{\mathrm{S, gem.}} = 3.47 \cdot 10^{-5}}
+\formel{k3}{K_{\mathrm{S, Lit.}} = 1.78 \cdot 10^{-5}}
+
+Die Beobachtungen der Lösungen in den Reagenzgläsern lassen sich durch die Pufferwirkung von schwachen Säuren erklären.
+Während demin. Wasser nach wenigen Tropfen in einem hohen bzw. niedrigen pH-Bereich vorliegt,
+sorgt der Essigsäure-Acetat-Puffer dafür, dass Hydroxid- und Hydroniumionen abgefangen werden,
+indem sie erst das Acetat protonieren bzw. die Essigsäure deprotonieren.
+Aus diesem Grund konnten deutlich mehr Tropfen Salzsäure und Natronlauge dazugegeben werden, bevor die Lösung umgeschlagen ist.
+Die Farbumschläge lassen sich durch die Eigenschaft von Thymolblau erklären,
+welches im sauren Bereich (pH < 2.8) rötlich und im basischen Bereich (pH > 8) bläulich vorliegt.\zitat{tb}
+
+Theoretisch hätte der rötliche Umschlag\zitat{tb} der Ammoniak- und Salzsäurelösung erst nach einer Zugabe von 25 mL Salzsäure sichtbar werden sollen,
+da die Ammoniaklösung und die präparierte Salzsäure eigentlich in der gleichen Konzentration hätten vorliegen müssen.
+Es stellte sich allerdings später heraus, dass die Salzsäurestammlösung, die zur Herstellung der 0.1 $\mathrm{\frac{mol}{L}}$ HCl-Lösung verwendet wurde,
+nicht wie auf dem Behälter 1 $\mathrm{\frac{mol}{L}}$ betrug, sondern deutlich höher konzentriert war, was das niedrige benötigte Volumen HCl für die Titration erklärt.\\
+
+Nach der Puffergleichung (Gl. \prettyref{eq: kb6}) liegen sowohl Ammoniak als auch Ammonium in der gleichen Konzentration vor,
+weshalb der pOH-Wert der Lösung gleich dem p$K_{\mathrm{B}}$ \prettyref{eq: gleich7} entsprechen sollte.
+\formel{b1}{\mathrm{pOH_{gem.}} = 14 - \mathrm{pH_{gem.}}= \mathrm{p}K_{\mathrm{B, gem.}} = 14.0 - 9.31 = 4.69}
+Der Literaturwert\zitat{aaa} vom p$K_{\mathrm{B}}$-Wert von Ammoniak beträgt +4.75, was einem Fehler von 1.26 \% entspricht.
+Für die Basenkonstanten gilt dann dementsprechend:
+\formel{k1}{K_{\mathrm{B}} = 10^{-\mathrm{p}K_{\mathrm{B}}}}
+\formel{k2}{K_{\mathrm{B, gem.}} = 2.04 \cdot 10^{-5}}
+\formel{k3}{K_{\mathrm{B, Lit.}} = 1.78 \cdot 10^{-5}}
+
+\subsubsection{Zusammenfassung}
+
+Durch die Eigenschaften von schwachen Säuren und Basen konnten Essigsäure- und Ammoniakpuffer hergestellt werden.
+Nachdem deren (Halb-)Äquivalenzpunkte bestimmt wurden, konnten die p$K_{\mathrm{S}}$- und p$K_{\mathrm{B}}$-Werte inklusive der Säuren- und Basenkonstanten grob bestimmt werden.
+Außerdem konnte gezeigt werden, welche Pufferwirkung Essigsäure im Vergleich zu demin. Wasser besitzt,
+wodurch starke äußere Einwirkungen durch Säuren und Basen gepuffert werden konnten.
+
+\subsubsection{Sicherheit und Entsorgung}
+		
+Die für den Versuch verwendeten Chemikalien sind in \prettyref{tab: Chemikalien3} mit Gefahrensymbolen, H- und P-Sätzen sowie Hinweisen zur Entsorgung aufgeführt.\zitat{hauke3}\zitat{indikator3} Verwendete KMR-Stoffe sind in \prettyref{tab: KMR_leer3} aufgeführt.\zitat{hauke3}
+	
+\langetabelle
+	{Chemikalien3}
+	{Verwendete Chemikalien.}
+	{H}  % hier ggf. ein großes H eintragen, wenn die Tabelle sonst im Anhang verschwindet
+	{l p{1.9cm} p{2.2cm} p{4.5cm} c}
+	{Substanz & Symbol & H-Sätze & P-Sätze & Entsorgung \\}
+	{ % Erster Stoff
+
+	\ce{NaOH}
+		& \begin{tabular}[t]{l} GHS05 \end{tabular}
+		& 290, 314
+		& 234, 260, 280, \newline 303+361+353, \newline 304+340+310, \newline 305+351+338,
+		& (1) \\
+
+	\ce{CH3COOH}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS05 \end{tabular}
+		& 226, 314 
+		& 210, 280 \newline 301+330+331, \newline 303+361+353, \newline 305+351+338, 310
+		& (2) \\
+
+	\ce{HCl} (1 mol/L)
+		& \begin{tabular}[t]{l} GHS05 \end{tabular}
+		& 290
+		& 234, 390
+		& (2) \\
+
+	\ce{Thymolphthalein 0,1 \% in Ethanol}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS07 \end{tabular}
+		& 225, 319 
+		&  210, 233, 240, 241, \newline 242, 305+351+338
+		& (3) \\
+
+	\ce{Thymolblau in Ethanol 0,05 \%}
+		& \begin{tabular}[t]{l} GHS02 \\ GHS07 \end{tabular}
+		& 225, 319
+		& 210, 280, \newline 303+361+353, \newline 305+351+338
+		& (3) \\
+
+	\ce{NH3} (25 \%)
+		& \begin{tabular}[t]{l} GHS05 \\ GHS07 \\ GHS09 \end{tabular}
+		& 314, 335, 410
+		& 261, 271, 273, 280, \newline 303+361+353, \newline 305+351+338
+		& (4) \\
+    }
+
+\langetabelle
+	{KMR_leer3}
+	{Verwendete kanzerogene, mutagene oder reproduktionstoxische Gefahrstoffe (KMR).}
+	{H}
+	{l P{3.8cm} P{2.4cm} P{3.5cm} c}
+	{Substanz & H-Sätze & KMR-Einstufung & Verwendete Menge & Entsorgung \\}
+	{ - & - & - & - & - \\}
+	
+Entsorgung: \\
+\begin{itemize}
+    \item[(1)] Die Lösung wurde im Behälter für andere Basen entsorgt.
+	\item[(2)] Die Lösung wurde im Behälter für nicht-nitrathaltige Säuren entsorgt.
+    \item[(3)] Die titrierte Lösung wurde im Behälter für andere Basen entsorgt.
+    \item[(4)] Die Lösung wurde mit Salzsäure angesäuert und im Behälter für nicht-nitrathaltige Säuren entsorgt.
+\end{itemize}	
+
+
+\begin{thebibliography}{4}		%manuelles Quellenverzeichnis
+
+
+	\bibitem{hhg}
+						{P. Kurzweil}, 
+			\textit	{Chemie - Grundlagen, technische Anwendungen, Rohstoffe, Analytik und Experimente}, 
+						{11. Auflage}, 
+						{Springer Vieweg}, 
+						{Wiesbaden}, 
+			\textbf	{2020}, 
+			S.			{161}.
+
+	\bibitem{puffer}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{362}.
+
+	\bibitem{be}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{350}.
+		
+	\bibitem{tb}
+						{E. Riedel, C. Janiak}, 
+			\textit	{Anorganische Chemie}, 
+						{10. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2022}, 
+			S.			{364}.
+
+	\bibitem{aaa}
+						{E. Riedel, H. Meyer}, 
+			\textit	{Allgemeine und Anorganische Chemie}, 
+						{12. Auflage}, 
+						{de Gruyter}, 
+						{Berlin}, 
+			\textbf	{2018}, 
+			S.			{210}.
+
+	\bibitem{hauke3}
+						{DGUV}, 
+						„{GESTIS-Stoffdatenbank}“, zu finden unter 
+			\url		{https://gestis.dguv.de/}, 
+			\textbf	{01.11.2026}.
+	
+	\bibitem{indikator3}
+						{Carl Roth}, 
+						„{Sicherheitsdatenblatt: Thymolblau Indikatorlösung}“, zu finden unter 
+			\url		{https://www.carlroth.com/}, 
+			\textbf	{01.11.2026}.
+
+
+\end{thebibliography}
+
+\end{document}
+
+%\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Neuer Versuch:
+\subsection{Versuchsname}
+
+\subsubsection{Einleitung und Aufgabenstellung}
+\subsubsection{Theoretischer Hintergrund}
+\subsubsection{Experimenteller Teil}
+\subsubsection{Ergebnisse und Diskussion}
+\subsubsection{Zusammenfassung}
+\subsubsection{Sicherheit und Entsorgung}	
+Die für den Versuch verwendeten Chemikalien sind in \prettyref{tab: entsorgung1} mit Gefahrensymbolen, H- und P-Sätzen sowie Hinweisen zur Entsorgung aufgeführt.\zitat{Gefahren1} Verwendete KMR-Stoffe sind in \prettyref{tab: KMR1} aufgeführt.
+	
+\langetabelle
+	{entsorgung1}
+	{Verwendete Chemikalien.}
+	{H}  % hier ggf. ein großes H eintragen, wenn die Tabelle sonst im Anhang verschwindet
+	{l p{1.4cm} p{2.2cm} p{4.5cm} c}
+	{Substanz & Symbol & H-Sätze & P-Sätze & Entsorgung \\}
+	{\\}
+    
+
+\langetabelle
+	{KMR1}
+	{Verwendete kanzerogene, mutagene oder reproduktionstoxische Gefahrstoffe (KMR).}
+	{H}
+	{l P{3.8cm} P{2.4cm} P{3.5cm} c}
+	{Substanz & H-Sätze & KMR-Einstufung & Verwendete Menge & Entsorgung \\}
+	{ - & - & - & - & - \\}
+Entsorgung: \\
+\begin{itemize}
+    \item[(1) Die verwendete Lösung wurde mit Salzsäure angesäuert und im Behälter für nicht-nitrathaltige Säuren entsorgt.] 
+\end{itemize}	
+
+\newpage
+
+\begin{thebibliography}{4}		%manuelles Quellenverzeichnis
+	\bibitem{Gefahren1}
+						{H. Heller}, 
+			\textit	{Grundlagenpraktikum der Chemie für Studierende der Nanowissenschaften}, 
+						{Version 1.18},
+                        {Universität Hamburg},
+						{Hamburg}, 
+			\textbf	{2023}, 
+			S.{34}.
+			
+			
+\end{thebibliography} 
+\newpage
+
+Nützliche Beispiele:
+
+%Tabelle für Reagenzgläserinhalte
+\tabelle
+	{Tabellenname}												%Eindeutige Bezeichnung der Tabelle. \prettyref{tab: Tabellenname}
+		{Tabellenüberschrift.}	%Inhalt der Reagenzgläser ... bis...
+		{htb}	
+		{l l l}					
+		{Reagenzglas & Inhalt & Beschreibung}				
+		{1 & 2~mL NaOH & klare, farblose Lsg.\\
+		2 & & 
+		}										
+
+
+%Formel Löslichkeit KClO4 -> chemische Formel
+\begin{align}
+    \chemtag
+    \ce{KClO4(aq) <=> K+(aq) + ClO4-(aq)}
+\end{align}
+
+%hier allgemeine Formel 
+\formel
+		{formel2}				%eindeutige Bezeichnung der Formel, Verweis: \ref{eq: formelname}
+		{L_{\mathrm{A}_{a} B_{b}} = \sqrt[m+n]{\frac{K_{\mathrm{L}}}{a^{a} \cdot b^{b}}}  }
+
+
+Bilder:
+	\bild
+		{bildname}					%Dateiname des Bildes, eindeutiger Name des Bildes, Verweis: \prettyref{fig: Bildname}
+		{Bildbeschreibung.		%Text, der unter dem Bild erscheint
+		\zitat{Quelle}}			%Name der Quelle im Literaturverzeichnis
+		{Bildeigenschaften}		%angle, draft, scale, height, width
+		{Platzierung}				%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. p: spezielle Seite für Abbildungen und Tabellen, Kombinationen möglich, Versuch der Platzierung gemäß Reihenfolge.
+	
+		
+	Bildeigenschaften:
+		angle - Bestimmt den Drehwinkel um einen Referenzpunkt für die Grafik. Positive Werte drehen die Grafik gegen den Uhrzeigersinn, negative mit ihm. 
+		draft - Ist draft gesetzt, wird nur ein Platzhalter der Grafik angezeigt. Beschleunigt den Übersetzungsvorgang des Dokuments erheblich. 
+		scale - Skaliert die Grafik anhand eines Skalierungsfaktors. 
+		height - Skaliert die Grafik auf die angegebene Höhe. Die Angabe der Größe muss in einer LaTeX-spezifischen Einheit erfolgen. 
+		width - Skaliert die Grafik auf die angegebene Breite. Die Angabe der Größe muss in einer LaTeX-spezifischen Einheit erfolgen. 	
+	
+
+Formeln:
+	\formel
+		{formelname}				%eindeutige Bezeichnung der Formel, Verweis: \ref{eq: formelname}
+		{Formel}						%
+
+
+Tabellen:
+	\tabelle
+		{Tabellenname}												%Eindeutige Bezeichnung der Tabelle. \prettyref{tab: Tabellenname}
+		{Tabellenüberschrift.\zitat{Quelle}}						%Text, der über der Tabelle erscheint, Quelle der Daten
+		{Platzierung}													%h: here, t: top, b: bottom, p: page; bestimmt, wo das Bild eingefügt wird. p: spezielle Seite für Abbildungen und Tabellen, Kombinationen möglich, Versuch der Platzierung gemäß Reihenfolge.		
+		{Spaltenanzahl_und_Ausrichtung}						%{ l c r }: 3 Spalten, links mittig und rechts; { c c c c }: 4 Spalten, alle mittig
+		{Titelzeile}														%Obere Zeile(n), danach folgt ein waagerechter Strich, Spalten durch & trennen, Neue Zeile durch \\
+		{Datenzeilen}													%Zeilen unter dem waagerechten Strich, Spalten durch & trennen, Neue Zeile durch \\
+		
+	Zellen verbinden:	
+		\multicolumn{Anzahl_der_verbunden_Spalten}{Ausrichtung (l/c/r}{Inhalt}
+	
+Reaktionen:
+Formeln: 
+\begin{center}
+\ce{NH+4}, \ce{Fe3(CO)12}, \ce{Al^{3+}},\ce{Cr2O^{2-}7}
+\end{center}
+
+Isotope:
+\begin{center}
+\ce{^{37}_{17}Cl}, \ce{^{32}_{16}S^{2-}}
+\end{center}
+
+Bindungen: 
+\begin{center}
+\ce{H-O-N=S}, \ce{Cl-C#N}
+\end{center}
+
+Reaktionsgleichungen: 
+\begin{center}
+\ce{2H2 + O2 -> 2H2O}
+\ce{MgCl2 ->[\text{Elektrolyse}] Mg\,(l) + Cl_{2}\,(g)}
+\end{center}
+
+Redoxreaktion:
+\begin{center}
+$\overset{0}{\ce{S}} + \overset{0}{\ce{O2}} \ce{->} \overset{+\text{IV}}{\ce{S}}+\overset{-\text{II}}{\ce{O2}}$
+\end{center}
+
+
+Literaturverweise:
+		\bibitem{zeitschrift}
+						{A. Autor}, 
+			\textit	{Zeitschrift} 
+			\textbf	{Jahr}, 
+			\textit	{Band} 
+						{Seite-Seite}.
+		
+		\bibitem{buch_ohne_herausgeber}
+						{A. Autor}, 
+			\textit	{Titel}, 
+						{Verlag}, 
+						{Ort}, 
+			\textbf	{Jahr}, 
+			S.			{Seite-Seite}.
+			
+		\bibitem{buch_mit_herausgeber}
+						{A. Autor}, 
+			\textit	{Titel}, 
+						{Auflage}, 
+						{Verlag}, 
+						{Ort}, 
+			\textbf	{Jahr}, 
+			S.			{Seite-Seite}.
+			
+		\bibitem{dissertation}
+						{A. Autor}, 
+						{Dissertation}, 
+						{Universität}, 
+			\textbf	{Jahr}.
+			
+		\bibitem{internetseite}
+						{A. Autor}, 
+						„{Titel}“, zu finden unter 
+			\url		{www.xyz.de}, 
+			\textbf	{Jahr}.
+
+% Kommentare Sophie:
+
+% <- Für Kommentare oder Code der gerade nicht gebraucht wird, wird beim kompilieren nicht beachtet
+%Um Bilder einzufügen: \bild{'Dateiname' (Datei muss im gleichem Ordner mit der TeX Datei liegen)}{'Bildunterschrift'}{width= ...cm (Größe des Bildes)}{H (Ort des Bildes, H=Hier)}
+
+%Für Summenformeln im Text: \ce{z.B.: H2SO4 (Zahlen werden automtisch tief gestellt)}
+
+% Um Formeln im Text zu referieren: \prettyref{fig (für Bilder und Graphen)/ eq (für mathematische Formeln)/ ceq (für chemische Formeln): 'Referenz'}
+
+%Für chemische Formeln: \cformel['Referenz']{2\ox{Fe}{+\RN{3}}Cl3 + \ox{Fe}{+\RN{2}}Cl2 + 8NH4+ + 8 OH- \ce{<=>[{N2H4}]} \ox{Fe}{+\RN{2}}O\cdot \ox{Fe}{+\RN{3}}2O3 \ce{v} + 4 H2O + 8NH4+ + 4 Cl-}
+
+%Für mathematische Formeln: \formel{'Referenz'}{2\cdot d\cdot \ce{sin}(\theta)= n \lambda}
+
+%Tabellen: Online Converter um Exel Tabellen in LaTeX Format zu bringen: https://www.tablesgenerator.com
+%\tabelle{'Referenz'}{'Tabellenüberschrift'}{H}{'Breite der Spalte bzw. Textausrichtung' (Spaltenbreite passt sich Textlänge an: l=links, r=rechts, c=zentriert. Spaltenbreite fest und Blocksatz: p{...cm}), Jede Spalte muss einzeln definiert werden, z.B l l l = 3 Spalten}{'Spaltenüberschrift' muss der Anzahl an Spalten entsprechen. Spaltenüberschriften müssen durch ein & getrennt werden. Außerdem wichtig am Ende: \\}{'Tabelleneinträge', müssen ebenfalls durch ein & getrennt werden und am Ende der Zeile ein \\ haben
+%	- & - & - & \\
+%	- & - & - & \\}
+%Beispiel für eine Tabelle (zum Ausführen '%' entfernen):
+%\tabelle{Auflösungsvermögen}{Experimentell ermitteltes und theoretisches Auflösungsvermögen für Objektiv 20X und 63X bei schräger und gerader Beleuchtung.}{H}{l l p{2cm} p{3cm}  p{3cm}}{Objektiv&Beleuchtung& Spalt mit einem Peak&experimentelles Auflösungsvermögen~/~nm&theoretisches Auflösungsvermögen~/~nm\\}
+%	{20X&gerade&16&>750&1125\\
+%	20X&schräg&9&690&563\\
+%	63X&gerade&11&>750&600\\
+%	63X&schräg&7&584&300\\}
